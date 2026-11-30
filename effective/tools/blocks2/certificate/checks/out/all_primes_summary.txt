@@ -1,0 +1,28 @@
+chunks: 41, contiguous, covering every integer below 400000000128
+  y =   10000000000: pi(y) =    455052511, sum of library values = 9999939830.657757384   production report: 455052511 9999939830.657757384   SAME
+  y =   20000000000: pi(y) =    882206716, sum of library values = 19999821762.768211829   production report: 882206716 19999821762.768211829   SAME
+  y =   30000000000: pi(y) =   1300005926, sum of library values = 29999772119.815418734   production report: 1300005926 29999772119.815418734   SAME
+  y =   40000000000: pi(y) =   1711955433, sum of library values = 39999808348.775747931   production report: 1711955433 39999808348.775747931   SAME
+  y =   50000000000: pi(y) =   2119654578, sum of library values = 49999728380.731898514   production report: 2119654578 49999728380.731898514   SAME
+  y =   60000000000: pi(y) =   2524038155, sum of library values = 59999772577.550769372   production report: 2524038155 59999772577.550769372   SAME
+  y =   70000000000: pi(y) =   2925699539, sum of library values = 69999769944.203932580   production report: 2925699539 69999769944.203932580   SAME
+  y =   80000000000: pi(y) =   3325059246, sum of library values = 79999718357.195651550   production report: 3325059246 79999718357.195651550   SAME
+  y =   90000000000: pi(y) =   3722428991, sum of library values = 89999644656.090910541   production report: 3722428991 89999644656.090910541   SAME
+  y =  100000000000: pi(y) =   4118054813, sum of library values = 99999737653.107444695   production report: 4118054813 99999737653.107444695   SAME
+  y =  200000000000: pi(y) =   8007105059, sum of library values = 199999695484.246438546   production report: 8007105059 199999695484.246438546   SAME
+  y =  300000000000: pi(y) =  11818439135, sum of library values = 299999423179.995211454   production report: 11818439135 299999423179.995211454   SAME
+  y =  400000000000: pi(y) =  15581005657, sum of library values = 399999101196.308601468   production report: 15581005657 399999101196.308601468   SAME
+checkpoints of the production report matched: 13, different: 0
+primes below 400000000128: 15581005661
+primes with |library value - log p| > 2^-48 (Arb, every prime): 0
+largest |library value - log p|: 16.001969 ticks of 2^-53 at p = 139030831573 (upper bound as printed by the pass, rounded to six decimals; so <= 16.001970; bound needed: 32)
+largest error in units in the last place: 0.500121 ulp at p = 2121809 (upper bound as printed by the pass, rounded to six decimals; so <= 0.500122)
+histogram of the error in ulp, bins of 1/16: [1947600509, 1947621143, 1947640685, 1947577480, 1947683060, 1947658022, 1947617522, 1947104975, 502265, 0, 0, 0, 0, 0, 0, 0, 0]
+primes with error above 1/2 ulp: 502265 (3.224e-05 of all); above 9/16 ulp: 0
+second library (MPFR, directed rounding) on the primes = 1 mod 1024: 30434225 checked, 0 outside 2^-48
+sieve end Xs = 400000000128; R = isqrt(Xs - 1) = 632455; pi(R) = 51526
+expected number of logarithm calls of a sieve run with this end: (odd primes below Xs) + pi(R) for the list of prime powers + 2 for log 2 = 15581057188
+  rerun/R2-run.log: checked calls 15581057188, fallbacks 0   SAME
+  rerun/R3-run.log: checked calls 15581057188, fallbacks 0   SAME
+  ../results/R2-run.log: checked calls 15581057188, fallbacks 0   SAME
+  ../results/R3-run.log: checked calls 15581057188, fallbacks 0   SAME

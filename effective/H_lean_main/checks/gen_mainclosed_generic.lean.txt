@@ -1,0 +1,236 @@
+
+/-! ## 3. Generic assembly lemmas (each instance only supplies numerals) -/
+
+lemma sPlus_ge_gen (K n₁ : ℕ) (hK : 1 ≤ K) : 4 - varpiK K ≤ sPlus K n₁ := by
+  unfold sPlus
+  have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
+  have hS := SBeta_nonneg K
+  have h2 : 0 ≤ √(n₁ : ℝ) * SBeta K := mul_nonneg (Real.sqrt_nonneg _) hS
+  have h3 := Real.sqrt_nonneg (4 * (n₁ : ℝ))
+  have h1 : 0 ≤ (0.94 * √(4 * (n₁ : ℝ)) + (2 * K - 1) + 1.95 * √(n₁ : ℝ) * SBeta K) / n₁ := by
+    apply div_nonneg _ (Nat.cast_nonneg _)
+    nlinarith
+  have hB := Bsum_nonneg K
+  have hA := Asum_nonneg K
+  linarith
+
+/-- `τ ≤ 2.82409618` for `K ≥ 20` (`s₊ ≥ 4 - ϖ_K ≥ 4 - 0.29396128`). -/
+lemma tauC_le (K n₁ : ℕ) (hK : 20 ≤ K) : tauC K n₁ ≤ 2.82409618 := by
+  have h1 := sPlus_ge_gen K n₁ (by omega)
+  have h2 := varpiK_le_const K hK
+  unfold tauC
+  linarith
+
+lemma sPlus_le_of (K n₁ : ℕ) (s4 s1 SB Bb Ab : ℝ) (hn : 1 ≤ n₁)
+    (h4 : √(4 * (n₁ : ℝ)) ≤ s4) (h1 : √(n₁ : ℝ) ≤ s1) (hSB : SBeta K ≤ SB)
+    (hB : Bsum K ≤ Bb) (hA : Asum K ≤ Ab) :
+    sPlus K n₁ ≤ (4 - varpiK K) + ((0.94 * s4 + (2 * K - 1) + 1.95 * (s1 * SB)) / n₁ +
+      1e-7 * 4 + 1.9667e-8 * Bb + 1.93378e-8 * Ab) := by
+  have hn0 : (0 : ℝ) < n₁ := by exact_mod_cast hn
+  have hS0 := SBeta_nonneg K
+  have hs1 : 0 ≤ s1 := le_trans (Real.sqrt_nonneg _) h1
+  have hprod : √(n₁ : ℝ) * SBeta K ≤ s1 * SB := mul_le_mul h1 hSB hS0 hs1
+  have hfrac : (0.94 * √(4 * (n₁ : ℝ)) + (2 * K - 1) + 1.95 * √(n₁ : ℝ) * SBeta K) / n₁ ≤
+      (0.94 * s4 + (2 * K - 1) + 1.95 * (s1 * SB)) / n₁ := by
+    apply div_le_div_of_nonneg_right _ hn0.le
+    nlinarith
+  unfold sPlus
+  linarith
+
+lemma sMinus_ge_of (K n₁ : ℕ) (s4 s1 SA Bb Ab : ℝ) (hn : 1 ≤ n₁)
+    (h4 : √(4 * (n₁ : ℝ)) ≤ s4) (h1 : √(n₁ : ℝ) ≤ s1) (hSA : SAlpha K ≤ SA)
+    (hB : Bsum K ≤ Bb) (hA : Asum K ≤ Ab) :
+    (4 - varpiK K) - ((1.95 * s4 + (2 * K - 1) + 1.95 * (s1 * SA)) / n₁ +
+      1.9667e-8 * 4 + 1.93378e-8 * Bb + 1.9667e-8 * Ab) ≤ sMinus K n₁ := by
+  have hn0 : (0 : ℝ) < n₁ := by exact_mod_cast hn
+  have hS0 := SAlpha_nonneg K
+  have hs1 : 0 ≤ s1 := le_trans (Real.sqrt_nonneg _) h1
+  have hprod : √(n₁ : ℝ) * SAlpha K ≤ s1 * SA := mul_le_mul h1 hSA hS0 hs1
+  have hfrac : (1.95 * √(4 * (n₁ : ℝ)) + (2 * K - 1) + 1.95 * √(n₁ : ℝ) * SAlpha K) / n₁ ≤
+      (1.95 * s4 + (2 * K - 1) + 1.95 * (s1 * SA)) / n₁ := by
+    apply div_le_div_of_nonneg_right _ hn0.le
+    nlinarith
+  unfold sMinus
+  linarith
+
+lemma logterm_le_of (n₁ : ℕ) (Ln : ℝ) (hn : 1 ≤ n₁) (hL : Real.log n₁ ≤ Ln) :
+    (3 + Real.log 2 + Real.log n₁ / 2) / n₁ ≤ (3 + 0.6931471808 + Ln / 2) / n₁ := by
+  have hn0 : (0 : ℝ) < n₁ := by exact_mod_cast hn
+  apply div_le_div_of_nonneg_right _ hn0.le
+  have := Real.log_two_lt_d9
+  linarith
+
+lemma log_nat_le_of_pow2 (K m : ℕ) (hK : 1 ≤ K) (hm : K ≤ 2 ^ m) :
+    Real.log K ≤ m * 0.6931471808 := by
+  have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
+  have h1 : Real.log K ≤ Real.log ((2 : ℝ) ^ m) := Real.log_le_log hK0 (by exact_mod_cast hm)
+  rw [Real.log_pow] at h1
+  have h2 := Real.log_two_lt_d9
+  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  nlinarith
+
+lemma log_pow10_le (j N : ℕ) (hN : (N : ℝ) = 10 ^ j) : Real.log N ≤ j * 2.302586 := by
+  rw [hN, Real.log_pow]
+  have := log_ten_le
+  have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+  nlinarith
+
+lemma Bsum_le_of (K : ℕ) (hK : 1 ≤ K) (lK : ℝ) (hlK : Real.log K ≤ lK) :
+    Bsum K ≤ 3 / 2 + 2 * lK + 0.4054652 + 1.609438 := by
+  have h := Bsum_le K hK
+  have h1 := log_three_halves_le'
+  have h2 := log_five_le'
+  linarith
+
+lemma Asum_le_of (K : ℕ) (hK : 1 ≤ K) (lK : ℝ) (hlK : Real.log K ≤ lK) :
+    Asum K ≤ 4 / 3 + 2 * lK + 0.2876821 + 1.3862943616 := by
+  have h := Asum_le K hK
+  have h1 := log_four_thirds_le'
+  have h2 := log_four_le
+  linarith
+
+/-- The two numeric bounds behind `κ` and `Λ`: `σ⁺ ≤ σ̄`, `t̲ ≤ τ - (σ⁺ - σ⁻)`, and `σ⁺ ≥ 14`. -/
+lemma inst_bounds (K n₁ : ℕ) (hK : 20 ≤ K) (v δp δm e : ℝ) (hv : v ≤ varpiK K)
+    (hsp : sPlus K n₁ ≤ (4 - varpiK K) + δp) (hsm : (4 - varpiK K) - δm ≤ sMinus K n₁)
+    (he : (3 + Real.log 2 + Real.log n₁ / 2) / n₁ ≤ e) :
+    sigPC K n₁ ≤ 4 - v + δp + 10.54035512 ∧
+    6.5301349 - (4 - v) - 2 * δp - δm - 10.54035512 + 10.5403551 - e ≤
+      tauC K n₁ - (sigPC K n₁ - sigM K n₁) ∧
+    14 ≤ sigPC K n₁ := by
+  have hrl := log_LamLo_ge7
+  have hrh := log_LamHi_le
+  have hlh : Real.log (LamLo : ℝ) ≤ Real.log (LamHi : ℝ) := by
+    apply Real.log_le_log (by exact_mod_cast LamLo_pos)
+    exact_mod_cast (by norm_num [LamLo, LamHi] : LamLo ≤ LamHi)
+  have hge := sPlus_ge_gen K n₁ (by omega)
+  have hvu := varpiK_le_const K hK
+  refine ⟨?_, ?_, ?_⟩
+  · unfold sigPC
+    linarith
+  · unfold tauC sigPC sigM
+    linarith
+  · unfold sigPC
+    linarith
+
+lemma kappa_le_of (K n₁ : ℕ) (σb tl κ₀ : ℝ) (hs : sigPC K n₁ ≤ σb)
+    (ht : tl ≤ tauC K n₁ - (sigPC K n₁ - sigM K n₁)) (htl : 0 < tl) (hκ1 : 1 ≤ κ₀)
+    (hκ : σb ≤ (κ₀ - 1) * tl) : kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) ≤ κ₀ := by
+  have htpos : 0 < tauC K n₁ - (sigPC K n₁ - sigM K n₁) := lt_of_lt_of_le htl ht
+  unfold kappaE
+  have hq : sigPC K n₁ / (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) ≤ κ₀ - 1 := by
+    rw [div_le_iff₀ htpos]
+    have := mul_le_mul_of_nonneg_left ht (by linarith : (0 : ℝ) ≤ κ₀ - 1)
+    linarith
+  linarith
+
+lemma logCESharp_le_of (K n₁ : ℕ) (σb tl κ₀ X Λ : ℝ) (hs : sigPC K n₁ ≤ σb)
+    (hs0 : 0 ≤ sigPC K n₁) (ht : tl ≤ tauC K n₁ - (sigPC K n₁ - sigM K n₁)) (htl : 0 < tl)
+    (hk : kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) ≤ κ₀) (hκ0 : 0 ≤ κ₀) (hX0 : 0 ≤ X)
+    (hX : 1.3862943616 + σb ≤ X * tl) (hΛ : κ₀ * 0.6931471808 + σb * (2 + X) ≤ Λ) :
+    logCESharp (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 ≤ Λ := by
+  have htpos : 0 < tauC K n₁ - (sigPC K n₁ - sigM K n₁) := lt_of_lt_of_le htl ht
+  have hl2 := Real.log_two_lt_d9
+  have hl2' : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hl4 := log_four_le
+  have hl4' : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  have hY : (Real.log 4 + 0 + 0 + sigPC K n₁) / (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) ≤ X := by
+    rw [div_le_iff₀ htpos]
+    have := mul_le_mul_of_nonneg_left ht hX0
+    linarith
+  have hY0 : 0 ≤ (Real.log 4 + 0 + 0 + sigPC K n₁) /
+      (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) := div_nonneg (by linarith) htpos.le
+  unfold logCESharp
+  have hp1 := mul_le_mul hk hl2.le hl2' hκ0
+  have hp2 := mul_le_mul hs (by linarith : 2 + (Real.log 4 + 0 + 0 + sigPC K n₁) /
+      (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) ≤ 2 + X) (by linarith) (by linarith : (0 : ℝ) ≤ σb)
+  linarith
+
+lemma logCE_le_of (K n₁ : ℕ) (σb tl κ₀ X Λ : ℝ) (hs : sigPC K n₁ ≤ σb)
+    (hs0 : 0 ≤ sigPC K n₁) (ht : tl ≤ tauC K n₁ - (sigPC K n₁ - sigM K n₁)) (htl : 0 < tl)
+    (hk : kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) ≤ κ₀) (hκ0 : 0 ≤ κ₀) (hX0 : 0 ≤ X)
+    (hX : 1.3862943616 + σb ≤ X * tl) (hΛ : κ₀ * 0.6931471808 + σb * (n₁ + 2 + X) ≤ Λ) :
+    logCE (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 n₁ ≤ Λ := by
+  have htpos : 0 < tauC K n₁ - (sigPC K n₁ - sigM K n₁) := lt_of_lt_of_le htl ht
+  have hl2 := Real.log_two_lt_d9
+  have hl2' : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hl4 := log_four_le
+  have hl4' : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  have hn0 : (0 : ℝ) ≤ n₁ := Nat.cast_nonneg n₁
+  have hY : (Real.log 4 + 0 + 0 + sigPC K n₁) / (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) ≤ X := by
+    rw [div_le_iff₀ htpos]
+    have := mul_le_mul_of_nonneg_left ht hX0
+    linarith
+  have hY0 : 0 ≤ (Real.log 4 + 0 + 0 + sigPC K n₁) /
+      (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) := div_nonneg (by linarith) htpos.le
+  unfold logCE
+  have hp1 := mul_le_mul hk hl2.le hl2' hκ0
+  have hp2 := mul_le_mul hs (by linarith : (n₁ : ℝ) + 2 + (Real.log 4 + 0 + 0 + sigPC K n₁) /
+      (tauC K n₁ - (sigPC K n₁ - sigM K n₁)) ≤ n₁ + 2 + X) (by linarith)
+      (by linarith : (0 : ℝ) ≤ σb)
+  linarith
+
+/-! ## 4. The closed form and the uniform range theorem (general `K`, `n₁`) -/
+
+/-- **Closed form** (lane D's corollary with the sharper constants): for `μ > κ₀` and every
+`b ≥ ⌈exp (Λ₀/(μ - κ₀))⌉₊ + 1`, `|π - a/b| > b^{-μ}`, given `κ ≤ κ₀`, `logCE ≤ Λ₀`. -/
+theorem pi_effective_closed_of (hB1 : HypB1) (hB2 : HypB2) (hB4 : HypB4) (hB5 : HypB5)
+    (K n₁ : ℕ) (hK : 1 ≤ K) (h1 : 4 * K ^ 2 ≤ n₁) (h2 : 1423 * K ≤ n₁) (κ₀ Λ₀ : ℝ)
+    (hgap : sigPC K n₁ - sigM K n₁ < tauC K n₁)
+    (hκ : kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) ≤ κ₀)
+    (hΛ : logCE (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 n₁ ≤ Λ₀) (hΛ0 : 0 ≤ Λ₀)
+    (μ : ℝ) (hμ : κ₀ < μ) :
+    ∀ b : ℕ, ⌈Real.exp (Λ₀ / (μ - κ₀))⌉₊ + 1 ≤ b → ∀ a : ℤ,
+      (b : ℝ) ^ (-μ) < |Real.pi - a / b| := by
+  intro b hb a
+  obtain ⟨q, p, he, hqm, hqp, hσp, hσ⟩ := exists_forms_closed hB1 hB2 hB4 hB5 K n₁ hK h1 h2
+  have hκμ : 0 < μ - kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) := by linarith
+  have hb' : ⌈Real.exp (logCE (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 n₁ /
+      (μ - kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁)))⌉₊ + 1 ≤ b := by
+    refine le_trans ?_ hb
+    apply Nat.add_le_add_right
+    apply Nat.ceil_le_ceil
+    apply Real.exp_le_exp.2
+    exact div_le_div₀ hΛ0 hΛ (by linarith) (by linarith)
+  have hmain := exponent_of_exp_bounds Real.pi irrational_pi q p
+    (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 n₁ hσp hσ hgap
+    (Real.log_nonneg (by norm_num)) le_rfl le_rfl he hqm hqp
+    (μ - kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁)) hκμ b hb' a
+  rwa [show kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) +
+      (μ - kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁)) = μ by ring] at hmain
+
+/-- **Uniform exponent from an explicit `b` on** (sharpened Lemma E, `HataEffectiveSharp.lean`):
+if `κ ≤ κ₀`, `Λ' ≤ Λ`, `τ n₁ ≤ T`, `Λ ≤ (μ - κ₀) T`, then `|π - a/b| > b^{-μ}` for every
+`b ≥ ⌈exp T⌉₊ + 1` (such `b` satisfy `log (2b) ≥ τ n₁ - log 4` and `log b > T`). -/
+theorem pi_effective_range (hB1 : HypB1) (hB2 : HypB2) (hB4 : HypB4) (hB5 : HypB5)
+    (K n₁ : ℕ) (hK : 1 ≤ K) (h1 : 4 * K ^ 2 ≤ n₁) (h2 : 1423 * K ≤ n₁) (κ₀ Λ T μ : ℝ)
+    (hgap : sigPC K n₁ - sigM K n₁ < tauC K n₁)
+    (hκ : kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) ≤ κ₀)
+    (hΛ : logCESharp (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 ≤ Λ)
+    (hT : tauC K n₁ * n₁ ≤ T) (hT0 : 0 ≤ T) (hμ : Λ ≤ (μ - κ₀) * T) (hμκ : κ₀ < μ) :
+    ∀ b : ℕ, ⌈Real.exp T⌉₊ + 1 ≤ b → ∀ a : ℤ, (b : ℝ) ^ (-μ) < |Real.pi - a / b| := by
+  intro b hb a
+  obtain ⟨q, p, he, hqm, hqp, hσp, hσ⟩ := exists_forms_closed hB1 hB2 hB4 hB5 K n₁ hK h1 h2
+  have hb1 : 1 ≤ b := by omega
+  have hB : (0 : ℝ) < b := by exact_mod_cast hb1
+  have hbT : Real.exp T < b := by
+    have h1' : (⌈Real.exp T⌉₊ : ℝ) + 1 ≤ b := by exact_mod_cast hb
+    have := Nat.le_ceil (Real.exp T)
+    linarith
+  have hlogb : T < Real.log b := by
+    have := Real.log_lt_log (Real.exp_pos _) hbT
+    rwa [Real.log_exp] at this
+  have hbig : tauC K n₁ * n₁ - Real.log 4 ≤ Real.log (2 * b) := by
+    have hl4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+    have hl2b : Real.log b ≤ Real.log (2 * b) := Real.log_le_log hB (by linarith)
+    linarith
+  have hmain := measure_of_exp_bounds_sharp Real.pi irrational_pi q p
+    (tauC K n₁) (sigPC K n₁) (sigM K n₁) (Real.log 4) 0 0 n₁ hσp hσ hgap
+    (Real.log_nonneg (by norm_num)) le_rfl le_rfl he hqm hqp b hb1 hbig a
+  refine lt_of_lt_of_le ?_ hmain
+  rw [Real.rpow_def_of_pos hB, Real.rpow_def_of_pos hB, ← Real.exp_add, Real.exp_lt_exp]
+  have hlogb0 : 0 < Real.log b := lt_of_le_of_lt hT0 hlogb
+  have h1' : Λ < (μ - κ₀) * Real.log b :=
+    lt_of_le_of_lt hμ (mul_lt_mul_of_pos_left hlogb (by linarith))
+  have h2' : Real.log b * kappaE (tauC K n₁) (sigPC K n₁) (sigM K n₁) ≤ Real.log b * κ₀ :=
+    mul_le_mul_of_nonneg_left hκ hlogb0.le
+  linarith

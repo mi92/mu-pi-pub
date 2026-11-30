@@ -1,0 +1,8 @@
+PASS R1: 21338596 checked prime-log calls, MPFR 4.2.2, 0 fallbacks
+PASS R2: 15581057188 checked prime-log calls, MPFR 4.2.2, 0 fallbacks
+PASS R3: 15581057188 checked prime-log calls, MPFR 4.2.2, 0 fallbacks
+PASS E1: rigorous printed maximum upper endpoint 6.0454352370963 < 6.0455; tail handoff passed
+PASS R1.txt: 2302587 contiguous rows; SHA-256 3b545163951faa9bf5f9d49b6dfcd4c4c4ade95a19f391a44065e5048bec46f2
+PASS R2.txt: 3453882 contiguous rows; SHA-256 a729ef2c454913997c62929b61f94203f7596d1ece3d4d8649ee2238d5f93925
+PASS R3.txt: 2302589 contiguous rows; SHA-256 8b6e9632ee40b5d0c82ad91579908b3a6f48a964393cf746ad7c9bd4eccc0e90
+PASS all certified data rows match the archived assembly inputs.

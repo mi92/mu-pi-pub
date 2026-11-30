@@ -1,0 +1,39 @@
+Lam_lo < lambda_3 < Lam_hi, Lam_hi - Lam_lo = [1.283e-49 +/- 7.30e-54]
+(I)  Phi_I(N-2+t): degree 21, all coefficients > 0: True
+(II) Phi_II(N-2+t): degree 21, all coefficients > 0: True
+     start k0 = 3: (I) True, (II) True
+     start k0 = 10: (I) True, (II) True
+     start k0 = 100: (I) True, (II) True
+     start k0 = 1000: (I) True, (II) True
+     start k0 = 10000: (I) True, (II) True
+     start k0 = 100000: (I) True, (II) True
+     start k0 = 1000000: (I) True, (II) True
+base case rho_(N-2), rho_(N-1) in the band: True
+   k = 9999998: k^2 (rho_k/lambda - 1 + 1/(2k)) = [0.38343711 +/- 2.11e-9]
+   k = 9999999: k^2 (rho_k/lambda - 1 + 1/(2k)) = [0.38343711 +/- 2.11e-9]
+n >= N: K_lo = [1.62977114751308 +/- 4.01e-15],  K_hi = [1.62977087251304 +/- 1.51e-15]
+n < N: max of upper(n log Lam_lo - log n/2 - lo[n]) = [1.63858002308827 +/- 1.98e-15] at n = 1;  min of lower(n log Lam_hi - log n/2 - hi[n]) = [1.62977095016388 +/- 2.05e-15] at n = 9979086   (12.0s)
+
+THEOREM (all n >= 1, rigorous):
+  n log Lam_lo - (1/2) log n - 1.6385800231  <=  log c_n  <=  n log Lam_hi - (1/2) log n - 1.6297708725
+  where Lam_lo < lambda_3 < Lam_hi are dyadic, log Lam_hi - log Lam_lo < 3.39e-54;
+  i.e. c_n >= e^-1.6385800231 Lam_lo^n / sqrt(n)  and  c_n <= e^-1.6297708725 Lam_hi^n / sqrt(n).  e^-K: [0.19425569 +/- 4.88e-9], [0.19597447 +/- 2.13e-9]
+  for n >= N = 10^7 the lower-bound constant improves to K_lo_tail = 1.6297711476
+  r = log lambda_3 = [10.54035511169624475180124 +/- 4.19e-24]
+sanity: restart from checkpoints, n = N+1..N+10^6: all-n bounds hold for every n: True; at n = 11000000: log c_n - lower = [0.00880905 +/- 6.65e-10], upper - log c_n = [9.99363e-8 +/- 4.73e-14]
+
+PART B (exact lambda_3): (I) all coefficients of Phi_I(N-2+t) zero or > 0: True (20 nonzero of 20); (II): True (20 nonzero of 20)
+     start k0 = 3: (I) True, (II) True
+     start k0 = 10: (I) True, (II) True
+     start k0 = 100: (I) True, (II) True
+PART B base case: True
+PART B: n >= N: K_lo = [1.62977114751308 +/- 4.01e-15], K_hi = [1.62977087251304 +/- 1.51e-15];  n < N: max at n = 1: [1.63858002308827 +/- 1.98e-15], min at n = 9979086: [1.62977095016388 +/- 2.05e-15]
+
+THEOREM B (all n >= 1, rigorous; r = log lambda_3 exactly):
+  r n - (1/2) log n - 1.6385800231  <=  log c_n  <=  r n - (1/2) log n - 1.6297708725
+  i.e. [0.1942556851 +/- 2.70e-11] * lambda_3^n / sqrt(n) <= c_n <= [0.1959744721 +/- 2.39e-11] * lambda_3^n / sqrt(n);  for n >= 10^7 the lower constant improves to 1.6297711476
+
+PART C (elementary): Descartes from k0 = 3: True; base case rho_3, rho_4 in band (exact c_3..c_5): True
+  n >= 300: K_lo = [1.63566312515 +/- 4.00e-12], K_hi = [1.62645461530 +/- 1.64e-12]
+THEOREM C (all n >= 1, from exact c_n, n <= 300, only):  r n - (1/2)log n - 1.6385800231 <= log c_n <= r n - (1/2)log n - 1.6264546152
+wrote alln_bounds.txt; total 28.1s

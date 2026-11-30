@@ -1,0 +1,6 @@
+MPFR 4.2.2; checked 47064179 prime-log calls; direct MPFR fallbacks 0
+(A) anchors: 40 exponent anchors and 131072 mantissa anchors compared with Arb at 160 bits: 0 differences
+(B) all p in [2, 2^24): tested 16777214, min -0.793820 (p=2086993), max 3.918225 (p=8400319), outside (-1,5): 0
+(B) + structured (every anchor h, every shift s = 1..22, remainders 0, 1, 2^(s-1), 2^s-2, 2^s-1): tested 31064062, min -0.946128 (p=27452673), max 4.223421 (p=8590196735), outside: 0
+(B) + powers of two and 1000000 pseudo-random p in each binade 2^24..2^40: tested 47064179, min -0.967387 (p=26991243), max 4.223421 (p=8590196735), outside: 0
+RESULT: PASS

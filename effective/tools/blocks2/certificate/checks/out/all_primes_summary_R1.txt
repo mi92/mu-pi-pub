@@ -1,0 +1,13 @@
+chunks: 1, contiguous, covering every integer below 400000128
+checkpoints of the production report matched: 0, different: 0
+primes below 400000128: 21336333
+primes with |library value - log p| > 2^-48 (Arb, every prime): 0
+largest |library value - log p|: 16.001953 ticks of 2^-53 at p = 321698921 (upper bound as printed by the pass, rounded to six decimals; so <= 16.001954; bound needed: 32)
+largest error in units in the last place: 0.500121 ulp at p = 2121809 (upper bound as printed by the pass, rounded to six decimals; so <= 0.500122)
+histogram of the error in ulp, bins of 1/16: [2665348, 2668638, 2669532, 2666355, 2668081, 2664339, 2668326, 2665015, 699, 0, 0, 0, 0, 0, 0, 0, 0]
+primes with error above 1/2 ulp: 699 (3.276e-05 of all); above 9/16 ulp: 0
+second library (MPFR, directed rounding) on the primes = 1 mod 1024: 41758 checked, 0 outside 2^-48
+sieve end Xs = 400000128; R = isqrt(Xs - 1) = 20000; pi(R) = 2262
+expected number of logarithm calls of a sieve run with this end: (odd primes below Xs) + pi(R) for the list of prime powers + 2 for log 2 = 21338596
+  rerun/R1-run.log: checked calls 21338596, fallbacks 0   SAME
+  ../results/R1-run.log: checked calls 21338596, fallbacks 0   SAME

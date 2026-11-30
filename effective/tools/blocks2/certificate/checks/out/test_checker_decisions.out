@@ -1,0 +1,6 @@
+all p in [2, 2^21): cases 18899286 (accepted 8401068, rejected 10498218), wrong accepts 0, wrong rejects 0
+total: cases 48571407 (accepted 17574236: 15103002 by the integer test, 2471234 by the MPFR fallback; rejected 30997171)
+largest accepted |error| <= 31.999998 ticks; smallest rejected |error| >= 32.000002 ticks; skipped (not representable) 0; undecided by the reference 0
+wrong accepts 0, wrong rejects 0
+domain: p = 1, p = 2^40, value NaN, value 32.0 rejected: 4 of 4
+RESULT: PASS

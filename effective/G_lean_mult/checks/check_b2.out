@@ -1,0 +1,7 @@
+from 1423: sup real ratio 1.963626 (x -> 1427^-),  max integer ratio 1.937833 (m = 1426)
+   2nd largest real ratio 1.937221 (x -> 19373^-)
+from 1427: sup real ratio 1.937221 (x -> 19373^-),  max integer ratio 1.930086 (m = 19372)
+   2nd largest real ratio 1.922272 (x -> 11777^-)
+min (p - theta p)/sqrt p: 0.4078642479286912 at p = 3445943
+m=1426: 1426 - theta = 73.1772504721009  1.95 sqrt(1426) = 73.6367095951469
+x->1427-: 1427 - theta(1426) = 74.1772504721009  1.95 sqrt(1427) = 73.662524393344

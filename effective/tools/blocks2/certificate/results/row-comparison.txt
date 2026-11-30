@@ -1,0 +1,5 @@
+Checked regeneration vs the files read by the E1 assembly. Direct byte comparisons of all non-comment, nonblank rows, including line endings. SHA-256 is over their concatenation.
+R1.txt: 2,302,587 rows identical. SHA-256 3b545163951faa9bf5f9d49b6dfcd4c4c4ade95a19f391a44065e5048bec46f2
+R2.txt: 3,453,882 rows identical. SHA-256 a729ef2c454913997c62929b61f94203f7596d1ece3d4d8649ee2238d5f93925
+R3.txt: 2,302,589 rows identical. SHA-256 8b6e9632ee40b5d0c82ad91579908b3a6f48a964393cf746ad7c9bd4eccc0e90
+Total: 8,059,058 identical data rows.

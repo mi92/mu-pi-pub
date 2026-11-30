@@ -1,0 +1,65 @@
+cf_check.py  P = 260000000 bits  T = 32768  python-flint arb + gmpy2 2.3.0 (GMP GMP 6.3.0, MPFR MPFR 4.2.1)
+[1] arb.pi() at 260000000 bits: mid = m*2^-259999998 (260000000-bit m), rad = 536870913*2^-260000027
+    exact rationals L = (mid-rad), U = (mid+rad) over 2^260000027;  log2(U-L) = -259999997.000
+  [time] enclosure: wall 30.06 s, cpu 30.05 s
+[2] accelerated lockstep Euclid (rec): 75928240 common partial quotients a_0..a_K, K = 75928239  (recursive; solver matrix q_K has 129999998 bits)
+  [time] CF (rec): wall 245.06 s, cpu 244.96 s
+    sha256 of 'a_0,a_1,...,a_K' (decimal, comma-separated) = 25f8bfd18b82ae4c4fc7f46fe8b5e1ecbd4d790a97453999ea220b9ebb2d074b
+    first 22 terms = [3, 7, 15, 1, 292, 1, 1, 1, 2, 1, 3, 1, 14, 2, 1, 1, 2, 2, 2, 2, 1, 84]  match literature: True
+    a_431 = 20776  (literature 20776): True
+[3] certificate: det(p_K q_(K-1) - p_(K-1) q_K) = (-1)^(K+1): True;  L strictly inside cylinder: True;  U strictly inside: True
+    next partial quotient a_(K+1): from L -> 2, from U -> 4  (they differ: True)
+    q_K: 129999998 bits, log10 q_K = 39133898.538872;  log10 q_(K-1) = 39133898.027556
+  [time] certificate: wall 59.14 s, cpu 59.08 s
+[2m] MPFR enclosure (const_pi RoundDown/RoundUp, 260000000 bits): 75928240 common terms; agrees with the arb prefix on the first 75928240 terms (min length 75928240)
+  [time] MPFR cross-check: wall 375.90 s, cpu 374.47 s
+  [time] log q_k recursion + checks: wall 152.98 s, cpu 152.88 s
+[4] log q_K (arb recursion) = [90109131.406349164941 +/- 1.24e-13]  ->  log10 q_K = [39133898.5388724 +/- 4.84e-8]
+    consistency with exact q_K: |log10 q_K(arb) - log10 q_K(exact int)| = 0.000e+00
+    log q_1 = [1.94591014905531 +/- 3.31e-15]
+    log q_2 = [4.66343909411207 +/- 2.86e-15]
+    log q_3 = [4.72738781871234 +/- 5.69e-16]
+    log q_4 = [10.4073489825005 +/- 1.43e-14]
+    log q_10 = [14.1230834891138 +/- 4.78e-14]
+    log q_100 = [118.454579335949 +/- 2.75e-13]
+    log q_1000 = [1177.79442268979 +/- 3.49e-12]
+    log q_10000 = [11794.1036892536 +/- 3.82e-11]
+    log q_100000 = [118410.928437971 +/- 3.71e-10]
+    log q_1000000 = [1186199.34443909 +/- 3.16e-9]
+    log q_10000000 = [11869679.4121081 +/- 5.75e-9]
+    log q_20000000 = [23734879.3941545 +/- 2.25e-8]
+    log q_75928238 = [90109130.2289991 +/- 3.20e-8]
+[5] check (mu_1 - 2) log q_k > log(a_(k+1)+2), mu_1 = 6.045, for all 1 <= k <= K-1 = 75928238: 75928238 checked, 0 failures
+    top ratios log(a_(k+1)+2)/log q_k (rigorous upper bounds):
+      k =        1: ratio <= 1.455983641090   log q_k = 1.945910  q_k = 7  a_(k+1) = 15
+      k =        3: ratio <= 1.202266449315   log q_k = 4.727388  q_k = 113  a_(k+1) = 292
+      k =        2: ratio <= 0.235579851371   log q_k = 4.663439  q_k = 106  a_(k+1) = 1
+      k =       20: ratio <= 0.196872048391   log q_k = 22.625595  q_k = 6701487259  a_(k+1) = 84
+      k =       11: ratio <= 0.193067034885   log q_k = 14.360757  q_k = 1725033  a_(k+1) = 14
+    exact max at k = 1: log(17)/log(7) = [1.455983641090347595942109 +/- 3.59e-25]   ->  2 + max = [3.455983641090347595942109 +/- 3.59e-25]
+    max over k >=     1: 1.455983641090 at k = 1
+    max over k >=     2: 1.202266449315 at k = 3
+    max over k >=     4: 0.196872048391 at k = 20
+    max over k >=     5: 0.196872048391 at k = 20
+    max over k >=    10: 0.196872048391 at k = 20
+    max over k >=   100: 0.027425739082 at k = 117
+    max over k >=  1000: 0.004477011826 at k = 1000
+    B_cf = e^2.82e+05 = 10^122471: largest k with q_k < B_cf: k* = 237810 (a_(k*+1) = 1); covered by prefix (log q_K = 9.01091e+07 >= 2.82e+05); max ratio over 1<=k<=k*: 1.455983641090 at k = 1; ambiguous comparisons: False
+    B_cf = e^2.82e+06 = 10^1.22471e+06: largest k with q_k < B_cf: k* = 2376172 (a_(k*+1) = 5); covered by prefix (log q_K = 9.01091e+07 >= 2.82e+06); max ratio over 1<=k<=k*: 1.455983641090 at k = 1; ambiguous comparisons: False
+    B_cf = e^2.82e+07 = 10^1.22471e+07: largest k with q_k < B_cf: k* = 23761243 (a_(k*+1) = 1); covered by prefix (log q_K = 9.01091e+07 >= 2.82e+07); max ratio over 1<=k<=k*: 1.455983641090 at k = 1; ambiguous comparisons: False
+    b = 2: min_a |pi - a/b| = [0.141592653590 +/- 2.07e-13]  ->  needs mu > [2.82018168049 +/- 2.94e-12];  brief's crude (pi-3)/b bound needs mu > [3.82018168049 +/- 2.94e-12]
+    b = 3: min_a |pi - a/b| = [0.141592653590 +/- 2.07e-13]  ->  needs mu > [1.77933653270 +/- 3.56e-12];  brief's crude (pi-3)/b bound needs mu > [2.77933653270 +/- 3.56e-12]
+    b = 4: min_a |pi - a/b| = [0.108407346410 +/- 2.07e-13]  ->  needs mu > [1.60273278409 +/- 3.51e-12];  brief's crude (pi-3)/b bound needs mu > [2.41009084024 +/- 3.54e-12]
+    b = 5: min_a |pi - a/b| = [0.0584073464102 +/- 6.77e-15]  ->  needs mu > [1.76478606625 +/- 3.69e-12];  brief's crude (pi-3)/b bound needs mu > [2.21458613929 +/- 3.81e-12]
+    b = 6: min_a |pi - a/b| = [0.0250740130769 +/- 2.66e-14]  ->  needs mu > [2.05715296504 +/- 2.10e-12];  brief's crude (pi-3)/b bound needs mu > [2.09099520001 +/- 2.16e-12]
+    range 2 <= b <= 6: needs mu > [2.82018168049 +/- 2.94e-12] (b = 2)
+    convergent 22/7: -log|pi - p/q| / log q = [3.42928833728180 +/- 4.75e-15]
+    convergent 333/106: -log|pi - p/q| / log q = [2.01439906055985 +/- 4.82e-15]
+    convergent 355/113: -log|pi - p/q| / log q = [3.20195874260656 +/- 1.44e-15]
+    convergent 103993/33102: -log|pi - p/q| / log q = [2.04390537059766 +/- 6.47e-16]
+[6] max a_k (1 <= k <= K) = 878783625 at k = 11504930
+    record partial quotients (k, a_k), k >= 1: [(1, 7), (2, 15), (4, 292), (307, 436), (431, 20776), (28421, 78629), (156381, 179136), (267313, 528210), (453293, 12996958), (11504930, 878783625)]
+    12 largest (a_k, k): [(878783625, 11504930), (317579569, 74130513), (29491523, 72851256), (19626118, 27741604), (13435395, 50964645), (12996958, 453293), (12051034, 46924606), (11986689, 73340381), (11948256, 59390478), (8646780, 23777355), (8372952, 68469279), (8093211, 1118727)]
+    Levy check: log q_K / K = 1.18676704  (pi^2/(12 ln 2) = 1.18656911)
+    Khinchin check: geometric mean of a_1..a_K = 2.686042  (K_0 = 2.685452);  fraction of 1s = 0.415010 (log2(4/3) = 0.415037)
+SUMMARY K=75928239 log10qK=39133898.538872 maxratio=[1.45598364109035 +/- 2.41e-15] (k=1: log17/log7; next k=3: <= 1.202266449) fails=0 max_a=878783625@11504930 cpu=884.3 wall=885.8

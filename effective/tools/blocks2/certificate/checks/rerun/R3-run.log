@@ -1,0 +1,20 @@
+MPFR 4.2.2; checked 15581057188 prime-log calls; direct MPFR fallbacks 0
+     2421.17 real      2402.01 user         7.12 sys
+           291225600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17940  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  15  voluntary context switches
+              409494  involuntary context switches
+      13139666699211  instructions retired
+       6452791386355  cycles elapsed
+           290407808  peak memory footprint
+exit 0

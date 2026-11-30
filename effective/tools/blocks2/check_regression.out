@@ -1,0 +1,5 @@
+blocks of the regression run: 69316, n from 10000000 to 20000000
+all with K_j = 1000, psi(4n) from the table, no excluded window: True
+rows identical to the first table in j, n_lo, n_hi, Lplus, Lminus: 69315
+row 69315: regression [19999987, 20000000], first table [19999987, 20000186]   (the last block, cut at the end of the regression range)
+RESULT: every complete common block agrees in every printed digit

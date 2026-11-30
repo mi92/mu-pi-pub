@@ -1,0 +1,4 @@
+B3 max theta(p)-p: -1.208240530771945
+B2 sup (x - theta x)/sqrt x on [1423,N]: 1.963625868266666 near x -> 1427
+  at x=1423: (1423 - theta(1423))/sqrt(1423) = 1.8603467444846316  1423 prime: True
+B1 sup (x - psi)/sqrt x: 0.8517836620177697  sup (psi - x)/sqrt x: 0.7101614715833923

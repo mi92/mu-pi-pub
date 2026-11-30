@@ -1,0 +1,112 @@
+# verify_assembly.py  mode=e1  prec=256  growth=Lean (cPS_lower/cPS_upper)
+# log rho = [-6.53013492959 +/- 4.44e-12]   log Lam_lo = [10.540355111696244736 +/- 2.41e-19]   log Lam_hi - log Lam_lo = [2.41e-17 +/- 4.63e-20]
+#   R1.txt: 2302587 blocks, n in [10000000, 99999999]
+#   R2.txt: 3453882 blocks, n in [100000000, 100000000000]
+#   R3.txt: 2302589 blocks, n in [100000000001, 100000000000000]
+# blocks: 8059058 contiguous, n in [10000000, 100000000000000], K from 1581 to 10000; hybrid blocks: 2302589;  12s
+# analytic nodes: 18233, n in [100000000000001, 120000000000000];  N_A = 120000000000000
+#   block 0 (n_lo = 10000000, K = 1581, hybrid = False);  12s
+#   block 1000000 (n_lo = 27182804, K = 2606, hybrid = False);  12s
+#   block 2000000 (n_lo = 73890487, K = 4297, hybrid = False);  12s
+#   block 3000000 (n_lo = 403426692, K = 10000, hybrid = False);  13s
+#   block 4000000 (n_lo = 2980936497, K = 10000, hybrid = False);  13s
+#   block 5000000 (n_lo = 22026262957, K = 10000, hybrid = False);  14s
+#   block 6000000 (n_lo = 207630922001, K = 10000, hybrid = True);  15s
+#   block 7000000 (n_lo = 4170359783633, K = 10000, hybrid = True);  62s
+#   block 8000000 (n_lo = 83763538481126, K = 10000, hybrid = True);  117s
+#   analytic node 0: n_lo = 100000000000001, K = 4641, A_up = 5.28077e+09, A_lo = -5.2769e+09, s_up - s_lo = 3.038e-13   121s
+# per-node bounds done; 2s
+# tail n > N_A: K_T = 4932, s_plus - (4 - varpi_K) = [0.0002333 +/- 9.48e-9], s_minus - (4 - varpi_K) = [-0.0002296 +/- 4.21e-8]
+# pass 1 (ehat envelope) done;  135s
+# pass 2a (lhat envelope) done; nodes where the earlier maximum exceeds l(n_lo): 2371069;  151s
+# n* = 31907390 (node 1160253, n_lo = 31907385): N_1(b) >= n* for every b >= q_K = e^{9.010913e+07};  ehat(n*-1) > -log(2 q_K): True
+#   pass 2b node 0 (n_lo = 10000000): M = 6.0454910;  152s
+#   pass 2b node 200000 (n_lo = 12214026): M = 6.0447609;  161s
+#   pass 2b node 400000 (n_lo = 14918243): M = 6.0450585;  171s
+#   pass 2b node 600000 (n_lo = 18221182): M = 6.0452114;  180s
+#   pass 2b node 800000 (n_lo = 22255400): M = 6.0448066;  191s
+#   pass 2b node 1000000 (n_lo = 27182804): M = 6.0452137;  202s
+#   pass 2b node 1200000 (n_lo = 33201149): M = 6.0446241;  214s
+#   pass 2b node 1400000 (n_lo = 40551971): M = 6.0446933;  226s
+#   pass 2b node 1600000 (n_lo = 49530284): M = 6.0449387;  239s
+#   pass 2b node 1800000 (n_lo = 60496420): M = 6.0449283;  252s
+#   pass 2b node 2000000 (n_lo = 73890487): M = 6.0446631;  265s
+#   pass 2b node 2200000 (n_lo = 90250035): M = 6.0446071;  278s
+#   pass 2b node 2400000 (n_lo = 121509930): M = 6.0449242;  292s
+#   pass 2b node 2600000 (n_lo = 181271442): M = 6.0449411;  306s
+#   pass 2b node 2800000 (n_lo = 270425106): M = 6.0449412;  320s
+#   pass 2b node 3000000 (n_lo = 403426692): M = 6.0448841;  333s
+#   pass 2b node 3200000 (n_lo = 601841662): M = 6.0449640;  347s
+#   pass 2b node 3400000 (n_lo = 897841896): M = 6.0449079;  361s
+#   pass 2b node 3600000 (n_lo = 1339422180): M = 6.0448730;  375s
+#   pass 2b node 3800000 (n_lo = 1998182289): M = 6.0449245;  390s
+#   pass 2b node 4000000 (n_lo = 2980936497): M = 6.0448808;  404s
+#   pass 2b node 4200000 (n_lo = 4447032910): M = 6.0448929;  418s
+#   pass 2b node 4400000 (n_lo = 6634190873): M = 6.0448830;  433s
+#   pass 2b node 4600000 (n_lo = 9897045835): M = 6.0448814;  447s
+#   pass 2b node 4800000 (n_lo = 14764651505): M = 6.0448811;  461s
+#   pass 2b node 5000000 (n_lo = 22026262957): M = 6.0448802;  476s
+#   pass 2b node 5200000 (n_lo = 32859309933): M = 6.0448898;  490s
+#   pass 2b node 5400000 (n_lo = 49020310497): M = 6.0448917;  504s
+#   pass 2b node 5600000 (n_lo = 73129680635): M = 6.0448916;  518s
+#   pass 2b node 5800000 (n_lo = 113950368562): M = 6.0449873;  532s
+#   pass 2b node 6000000 (n_lo = 207630922001): M = 6.0449797;  547s
+#   pass 2b node 6200000 (n_lo = 378327866026): M = 6.0449739;  562s
+#   pass 2b node 6400000 (n_lo = 689357696978): M = 6.0449604;  576s
+#   pass 2b node 6600000 (n_lo = 1256090489378): M = 6.0449458;  591s
+#   pass 2b node 6800000 (n_lo = 2288744035821): M = 6.0449297;  606s
+#   pass 2b node 7000000 (n_lo = 4170359783633): M = 6.0449132;  620s
+#   pass 2b node 7200000 (n_lo = 7598884127165): M = 6.0448947;  638s
+#   pass 2b node 7400000 (n_lo = 13846057168665): M = 6.0448762;  655s
+#   pass 2b node 7600000 (n_lo = 25229138372117): M = 6.0448569;  672s
+#   pass 2b node 7800000 (n_lo = 45970445972152): M = 6.0448373;  689s
+#   pass 2b node 8000000 (n_lo = 83763538481126): M = 6.0448175;  706s
+# pass 2b done; 560s
+
+=== Theorem E1: sup over q_K <= b < B_L of mu_eff(b) ===
+nodes that can host nhat(b) for some b < B_L: up to node 8059090 (n_hi = 100033005280567); beyond it T_n >= log 2B_L for every n
+max over n >= n* in these nodes of M_n  <=  [6.045435237 +/- 9.63e-11]   (upper end 6.045435237; attained at node 1438436, n_lo = 42140967, n_hi = 42141008, K = 3245)
+certified  max M_n <= 6.0455:  True
+block region, all blocks (blocks wholly below n* included, not restricted to n >= n*): max M_node = 6.0458422 at node 26837 [10272003, 10272012], K = 1602
+  node 8059057 [99999835940393, 100000000000000], K = 10000: M_node <= 6.0448642, T_min >= 2.823945e+14
+  node 8059058 [100000000000001, 100001000000001], K = 4641: M_node <= 6.0449512, T_min >= 2.823908e+14
+  node 8059059 [100001000000002, 100002000010002], K = 4641: M_node <= 6.0449512, T_min >= 2.823936e+14
+  node 8059060 [100002000010003, 100003000030003], K = 4641: M_node <= 6.0449512, T_min >= 2.823964e+14
+  node 1438436 [42140967, 42141008], K = 3245: M_node <= 6.0454352, T_min >= 1.189931e+08
+tail: every b with nhat(b) > N_A has log 2b >= Tsuf_(N_A+1) >= [3.38805e+14 +/- 4.16e+8];  log(2 B_L) = [2.82481e+14 +/- 3.98e+8];  certified Tsuf >= log 2B_L: True
+per-decade node bounds (node containing n = 10^k; M restricted to n >= n* in the nodes that reach n*, unrestricted in the nodes wholly below n*):
+  n = 10^7: node 0 [10000000, 10000009], K = 1581, M_node <= 6.0454910, (A_up/n + B_up) - (4 - varpi) = +3.888e-04, C - e(n_hi) = 9.59
+  n = 10^8: node 2302587 [100000000, 100000199], K = 5000, M_node <= 6.0448819, (A_up/n + B_up) - (4 - varpi) = +6.848e-05, C - e(n_hi) = 529
+  n = 10^9: node 3453880 [999998604, 1000000603], K = 10000, M_node <= 6.0448745, (A_up/n + B_up) - (4 - varpi) = +5.485e-05, C - e(n_hi) = 8084
+  n = 10^10: node 4605174 [9999992088, 10000012087], K = 10000, M_node <= 6.0448943, (A_up/n + B_up) - (4 - varpi) = +6.374e-05, C - e(n_hi) = 7.363e+04
+  n = 10^11: node 5756468 [99999981326, 100000000000], K = 10000, M_node <= 6.0449038, (A_up/n + B_up) - (4 - varpi) = +1.620e-05, C - e(n_hi) = 6.394e+06
+  n = 10^12: node 6523998 [999998453143, 1000001453137], K = 10000, M_node <= 6.0449511, (A_up/n + B_up) - (4 - varpi) = +7.161e-05, C - e(n_hi) = -1.673e+05
+  n = 10^13: node 7291528 [9999999062702, 10000029062698], K = 10000, M_node <= 6.0448866, (A_up/n + B_up) - (4 - varpi) = +6.066e-05, C - e(n_hi) = -1.824e+05
+  n = 10^14: node 8059057 [99999835940393, 100000000000000], K = 10000, M_node <= 6.0448642, (A_up/n + B_up) - (4 - varpi) = +3.744e-05, C - e(n_hi) = 4.41e+09
+
+=== Tail for the exponent form (n >= N_T = 10^30, K_T = 10^7): kappa_T, Lambda_T ===
+(skipped: KMAX too small in this mode)
+
+=== Table: upper bounds for log10 b0(mu) = log10(1 + max{b : mu_eff(b) >= mu}) ===
+(nodes with M_node >= mu contribute min(cap, Tsuf_next - log 2); cap = (log 2 + lhat(n_hi))/(mu - 1); tail coverage checked)
+  mu = 6.3: no node with M_node >= mu
+  mu = 6.2: no node with M_node >= mu
+  mu = 6.1: no node with M_node >= mu
+  mu = 6.08: no node with M_node >= mu
+  mu = 6.06: no node with M_node >= mu
+  mu = 6.05: no node with M_node >= mu
+  mu = 6.0482: no node with M_node >= mu
+  mu = 6.048: no node with M_node >= mu
+  mu = 6.047: no node with M_node >= mu
+  mu = 6.046: no node with M_node >= mu
+  mu = 6.0455: log10 b0 <= 2.10959e+07   (node 542491, n_lo = 17202862, K = 2073, M_node <= 6.0455032);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.045: log10 b0 <= 1.47141e+14   (node 8077285, n_lo = 119993703998660, K = 4932, M_node <= 6.0450437);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.0448: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.0447: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.04465: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.04462: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.0446: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.044595: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+  mu = 6.04459: log10 b0 <= 1.47141e+14   (node 8077270, n_lo = 119975706382897, K = 4932, M_node <= 6.0449299);  (tail beyond N_A not evaluated in e1 mode)
+
+done 801s

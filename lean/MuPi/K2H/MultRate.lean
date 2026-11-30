@@ -274,7 +274,7 @@ private lemma b2_le (n k : ℕ) (hk : 1 ≤ k) : 5 * n / (5 * k + 1) ≤ 4 * n :
   nlinarith [Nat.mul_le_mul_right n hk]
 
 /-- `log (PhiK K n)` as a combination of values of `θ` -/
-private theorem log_PhiK_eq (K n : ℕ) :
+theorem log_PhiK_eq (K n : ℕ) :
     Real.log (PhiK K n) =
       ∑ k ∈ Finset.range K, (Chebyshev.theta ((3 * n / (3 * k + 2) : ℕ) : ℝ) -
         Chebyshev.theta ((4 * n / (4 * k + 3) : ℕ) : ℝ)) +
@@ -314,7 +314,7 @@ private theorem PhiK_pos_aux (K n : ℕ) : 0 < PhiK K n :=
 private theorem DmultK_pos_aux (K n : ℕ) : 0 < DmultK K n :=
   Nat.div_pos (Nat.le_of_dvd (Nat.lcmUpto_pos _) (PhiK_dvd_lcmUpto K n)) (PhiK_pos_aux K n)
 
-private theorem log_DmultK_eq (K n : ℕ) :
+theorem log_DmultK_eq (K n : ℕ) :
     Real.log (DmultK K n) = Chebyshev.psi ((4 * n : ℕ) : ℝ) - Real.log (PhiK K n) := by
   have hΦ : (PhiK K n : ℝ) ≠ 0 := by exact_mod_cast (PhiK_pos_aux K n).ne'
   have hL : (Nat.lcmUpto (4 * n) : ℝ) ≠ 0 := by exact_mod_cast Nat.lcmUpto_ne_zero _

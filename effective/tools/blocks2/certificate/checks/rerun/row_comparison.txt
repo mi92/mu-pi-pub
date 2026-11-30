@@ -1,0 +1,7 @@
+Repetition of the three checked sieve runs (26/27 November 2026; Apple M1 Max, macOS 26.2, Apple clang 17.0.0,
+cc -O3 -mcpu=apple-m1, MPFR 4.2.2): theta_blocks2.c with prime-log-check.patch and checked_prime_log.h, the six
+arguments of reproduce.py.  Data rows = all lines that are not comments.  Each table was compared row by row (cmp)
+with the table of the first production run of 21/22 October 2026, the input of the recorded assemblies.
+R1: 2302587 data rows, sha256 3b545163951faa9bf5f9d49b6dfcd4c4c4ade95a19f391a44065e5048bec46f2; first production run (blocks_R1_1e7_1e8_w1e-6.txt): sha256 3b545163951faa9bf5f9d49b6dfcd4c4c4ade95a19f391a44065e5048bec46f2; identical, row for row; MPFR 4.2.2; checked 21338596 prime-log calls; direct MPFR fallbacks 0
+R2: 3453882 data rows, sha256 a729ef2c454913997c62929b61f94203f7596d1ece3d4d8649ee2238d5f93925; first production run (blocks_R2_1e8_1e11_w2e-6.txt): sha256 a729ef2c454913997c62929b61f94203f7596d1ece3d4d8649ee2238d5f93925; identical, row for row; MPFR 4.2.2; checked 15581057188 prime-log calls; direct MPFR fallbacks 0
+R3: 2302589 data rows, sha256 8b6e9632ee40b5d0c82ad91579908b3a6f48a964393cf746ad7c9bd4eccc0e90; first production run (blocks_R3_1e11_1e14_w3e-6_hybrid.txt): sha256 8b6e9632ee40b5d0c82ad91579908b3a6f48a964393cf746ad7c9bd4eccc0e90; identical, row for row; MPFR 4.2.2; checked 15581057188 prime-log calls; direct MPFR fallbacks 0

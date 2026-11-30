@@ -1,0 +1,53 @@
+--- theta_blocks2.c
++++ theta_blocks2.c
+@@ -41,6 +41,7 @@
+ #include <time.h>
+ #include <sys/time.h>
+ #include <sys/resource.h>
++#include "checked_prime_log.h"
+ 
+ typedef __int128 i128;
+ typedef unsigned __int128 u128;
+@@ -164,14 +165,15 @@
+         for (uint64_t j = i * i; j <= R; j += i) sm[j] = 1;
+     }
+     free(sm);
+-    const int64_t t2 = (int64_t)(log(2.0) * SC);
++    e1_log_init();
++    const int64_t t2 = (int64_t)(e1_checked_log(2) * SC);
+ 
+     /* ---- psi correction list ---- */
+     ncorr = 0;
+     uint64_t capc = 64;
+     corr = xmalloc(sizeof(Corr) * capc);
+     for (uint64_t i = 0; i < npr; i++) {
+-        uint64_t p = pr[i]; int64_t tp = (int64_t)(log((double)p) * SC);
++        uint64_t p = pr[i]; int64_t tp = (int64_t)(e1_checked_log(p) * SC);
+         uint64_t pe = p;
+         while (pe <= X / p) {
+             pe *= p;
+@@ -335,7 +337,7 @@
+     i128 *P = xmalloc(sizeof(i128) * Pcap);
+ 
+     i128 base = t2; uint64_t pibase = 1;           /* theta(S), pi(S) for the current segment start S (all y >= 2) */
+-    double ns = log(2.0), nc = 0.0;               /* Neumaier running theta */
++    double ns = e1_checked_log(2), nc = 0.0;               /* Neumaier running theta */
+     double maxneu = 0.0;                          /* max |Neumaier - exact| at segment ends */
+     int cpi = 0;                                  /* next checkpoint for the Neumaier record */
+     size_t xp = 0;                                /* next extra */
+@@ -378,7 +380,7 @@
+                 int tz = __builtin_ctzll(bits); bits &= bits - 1;
+                 uint64_t p = b0 + 2 * (uint64_t)tz;
+                 while (p > cpn) { cp_ns[cpi] = ns; cp_nc[cpi] = nc; cpi++; cpn = cpi < NC ? cpy[cpi] : UINT64_MAX; }
+-                double x = log((double)p);
++                double x = e1_checked_log(p);
+                 run += (int64_t)(x * SC);
+                 P[++count] = run;
+                 double tt = ns + x;
+@@ -547,5 +549,6 @@
+     }
+     fprintf(rep, "TOTAL CPU %.2f s, wall %.2f s\n", cpu_now() - tc0, wall_now() - tw0);
+     if (rep != stdout) fclose(rep);
++    e1_log_report();
+     return 0;
+ }

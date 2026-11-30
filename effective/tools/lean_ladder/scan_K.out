@@ -1,0 +1,6 @@
+# K scan for the ladder instances (generator formulas, exact rationals): best K per n1 = 10^j, kappa, mu, threshold 10^m
+j=12: best K=500  kappa=6.04618878  mu=6.04618879  10^m, m=1226801120766
+j=13: best K=1292  kappa=6.04533031  mu=6.04533032  10^m, m=12268011207647
+j=14: best K=2784  kappa=6.04493478  mu=6.04493479  10^m, m=122680112076457
+j=15: best K=5000  kappa=6.04475227  mu=6.04475228  10^m, m=1226801120764554
+j=16: best K=10772  kappa=6.044668  mu=6.04466801  10^m, m=12268011207645527

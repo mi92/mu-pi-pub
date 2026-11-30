@@ -1,0 +1,4 @@
+K, maximum partial quotient, canonical hash: 75928239 878783625 25f8bfd18b82ae4c4fc7f46fe8b5e1ecbd4d790a97453999ea220b9ebb2d074b
+All subsequent convergent exponents through K-1 < 3.2, from k = 13
+Convergent matrix determinant verified; q_K bit length: 129999998
+Directed MPFR interval for pi strictly inside exact cylinder; certified log q_K: [90109131.40634916494087627083874420161593446413511540174570465022911567713134 +/- 2.68e-69]

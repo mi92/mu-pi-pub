@@ -1,0 +1,275 @@
+import RecMath.PiMeasure.Effective.Main
+import RecMath.PiMeasure.Effective.HataEffectiveSharp
+
+set_option linter.style.longLine false
+
+/-!
+# Closed forms with `κ₀ < 6.0446`, and a chain of uniform exponents (round A-R680, lane H)
+
+Sharper ingredients than in `Effective/Main.lean`:
+* `cPS_le_LamHi_pow`, `cPS_upper`: `c_n ≤ Λ_hiⁿ = exp (log Λ_hi · n)` for `n ≥ 3` (lane F's `band`:
+  `c_{k+1} ≤ U_k c_k ≤ Λ_hi c_k`, and `c_3 ≤ Λ_hi³`), so `σ⁺` uses `log Λ_hi ≤ 10.54035512`
+  instead of `10.540357`;
+* `rho_le_sharp`: `ρ ≤ e^{-6.5301349}` (`-log ρ = 6.53013493…`; `rho_le` has `6.530134`);
+* `log Λ_lo ≥ 10.5403551`, `log Λ_hi ≤ 10.54035512`, and sharp `log (3/2)`, `log 5`, `log (4/3)`.
+
+With `τ = tauC K n₁ = 6.5301349 - s₊`, `σ⁺ = sigPC K n₁ = s₊ + log Λ_hi`, `σ⁻ = sigM K n₁`:
+* `exists_forms_closed` — the K2H forms with these log-linear bounds;
+* `pi_effective_closed_of` / `pi_effective_closed` — the closed form (lane D's corollary)
+  `|π - a/b| > b^{-μ}` for every `μ > κ₀` and every `b ≥ ⌈exp (Λ₀/(μ - κ₀))⌉₊ + 1`, at
+  `K = 2¹⁹`, `n₁ = 10³⁰`;
+* `pi_effective_range` — the sharpened form (`HataEffectiveSharp.lean`): `|π - a/b| > b^{-μ}` for
+  every `b ≥ ⌈exp T⌉₊ + 1` once `τ n₁ ≤ T` and `Λ' ≤ (μ - κ₀) T`; instances
+  `pi_effective_range_r7 … _r30` (and `…_pow10` forms with thresholds `10^m`).
+
+All statements assume lane G's `HypB1`, `HypB2` (integer form), `HypB4`, `HypB5`.
+-/
+
+open Real
+
+namespace PiMeasure.Effective
+
+/-! ## 1. Sharper ingredients -/
+
+/-- `c_n ≤ Λ_hiⁿ` for every `n ≥ 3`: `c_{k+1} ≤ U_k c_k ≤ Λ_hi c_k` (`band`; `U_k ≤ Λ_hi` since
+`1/k² ≤ 1/(2k)`), and `c_3 = 6099036995857 ≤ Λ_hi³`. -/
+theorem cPS_le_LamHi_pow (n : ℕ) (hn : 3 ≤ n) : cPS n ≤ LamHi ^ n := by
+  induction n, hn using Nat.le_induction with
+  | base => rw [cPS_three]; norm_num [LamHi]
+  | succ k hk ih =>
+    have hb := (band k hk).1.2
+    have hk' : (3 : ℚ) ≤ k := by exact_mod_cast hk
+    have hf : 1 - 1 / (2 * (k : ℚ)) + 1 / (k : ℚ) ^ 2 ≤ 1 := by
+      have h1 : 1 / (k : ℚ) ^ 2 ≤ 1 / (2 * (k : ℚ)) :=
+        one_div_le_one_div_of_le (by positivity) (by nlinarith)
+      linarith
+    have hUb : Ub k ≤ LamHi := by
+      unfold Ub
+      exact mul_le_of_le_one_right LamHi_pos.le hf
+    have hc : 0 ≤ cPS k := (cPS_pos k).le
+    calc cPS (k + 1) ≤ Ub k * cPS k := hb
+      _ ≤ LamHi * cPS k := mul_le_mul_of_nonneg_right hUb hc
+      _ ≤ LamHi * LamHi ^ k := mul_le_mul_of_nonneg_left ih LamHi_pos.le
+      _ = LamHi ^ (k + 1) := by ring
+
+/-- **Upper half of THEOREM C (constant `C = 0`)**: `c_n ≤ exp (log Λ_hi · n + 0)`, `n ≥ 3`. -/
+theorem cPS_upper (n : ℕ) (hn : 3 ≤ n) :
+    (cPS n : ℝ) ≤ Real.exp (Real.log (LamHi : ℝ) * n + 0) := by
+  have h := cPS_le_LamHi_pow n hn
+  have hL : (0 : ℝ) < LamHi := by exact_mod_cast LamHi_pos
+  rw [add_zero, mul_comm, Real.exp_nat_mul, Real.exp_log hL]
+  exact_mod_cast h
+
+/-- `ρ ≤ e^{-6.5301349}` (`exp 6.5301349 ≤ e⁶ · T₁₄(0.5301349) ≤ 10⁹/1458809`). -/
+lemma rho_le_sharp : rho ≤ Real.exp (-6.5301349) := by
+  have h : Real.exp 6.5301349 ≤ 1000000000 / 1458809 := by
+    have h3 : Real.exp 6.5301349 = Real.exp 1 ^ 6 * Real.exp 0.5301349 := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add]
+      congr 1
+      norm_num
+    have h1 : Real.exp 1 ^ 6 ≤ (2.7182818286 : ℝ) ^ 6 :=
+      pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 6
+    have h2 := Real.exp_bound' (x := 0.5301349) (by norm_num) (by norm_num) (n := 14) (by norm_num)
+    rw [h3]
+    refine (mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le).trans ?_
+    refine (mul_le_mul_of_nonneg_left h2 (by norm_num)).trans ?_
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+    norm_num
+  unfold rho
+  rw [Real.exp_neg, ← one_div, le_div_iff₀ (Real.exp_pos _)]
+  linarith
+
+/-- `log Λ_lo ≥ 10.5403551`. -/
+lemma log_LamLo_ge7 : (10.5403551 : ℝ) ≤ Real.log (LamLo : ℝ) := by
+  have hL : (0 : ℝ) < LamLo := by exact_mod_cast LamLo_pos
+  rw [Real.le_log_iff_exp_le hL]
+  have h3 : Real.exp 10.5403551 = Real.exp 1 ^ 10 * Real.exp 0.5403551 := by
+    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    congr 1
+    norm_num
+  have h1 : Real.exp 1 ^ 10 ≤ (2.7182818286 : ℝ) ^ 10 :=
+    pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 10
+  have h2 := Real.exp_bound' (x := 0.5403551) (by norm_num) (by norm_num) (n := 14) (by norm_num)
+  have hLam : ((LamLo : ℚ) : ℝ) = 41573624476644955 / 2 ^ 40 := by
+    rw [LamLo]
+    push_cast; ring
+  rw [h3, hLam]
+  refine (mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le).trans ?_
+  refine (mul_le_mul_of_nonneg_left h2 (by norm_num)).trans ?_
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  norm_num
+
+/-- `log Λ_hi ≤ 10.54035512` (`Λ_hi ≤ 2.7182818283¹⁰ · Σ_{i<16} 0.54035512^i/i! ≤ e^{10.54035512}`). -/
+lemma log_LamHi_le : Real.log (LamHi : ℝ) ≤ 10.54035512 := by
+  have hL : (0 : ℝ) < LamHi := by exact_mod_cast LamHi_pos
+  rw [Real.log_le_iff_le_exp hL]
+  have h3 : Real.exp 10.54035512 = Real.exp 1 ^ 10 * Real.exp 0.54035512 := by
+    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    congr 1
+    norm_num
+  have h1 : (2.7182818283 : ℝ) ^ 10 ≤ Real.exp 1 ^ 10 :=
+    pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 10
+  have h2 : ∑ i ∈ Finset.range 16, (0.54035512 : ℝ) ^ i / (i.factorial : ℝ) ≤
+      Real.exp 0.54035512 := Real.sum_le_exp_of_nonneg (by norm_num) 16
+  have hLam : ((LamHi : ℚ) : ℝ) = 41573624476644956 / 2 ^ 40 := by
+    rw [LamHi]
+    push_cast; ring
+  rw [h3, hLam]
+  refine le_trans ?_ (mul_le_mul h1 h2 (Finset.sum_nonneg fun i _ => by positivity)
+    (by positivity))
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  norm_num
+
+lemma log_three_halves_le' : Real.log (3 / 2) ≤ 0.4054652 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  refine le_trans ?_ (Real.sum_le_exp_of_nonneg (by norm_num) 20)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  norm_num
+
+lemma log_five_le' : Real.log 5 ≤ 1.609438 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  refine le_trans ?_ (Real.sum_le_exp_of_nonneg (by norm_num) 20)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  norm_num
+
+lemma log_four_thirds_le' : Real.log (4 / 3) ≤ 0.2876821 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  refine le_trans ?_ (Real.sum_le_exp_of_nonneg (by norm_num) 20)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  norm_num
+
+lemma log_four_le : Real.log 4 ≤ 1.3862943616 := by
+  have h : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  rw [h]
+  linarith [Real.log_two_lt_d9]
+
+lemma log_ten_le : Real.log 10 ≤ 2.302586 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  refine le_trans ?_ (Real.sum_le_exp_of_nonneg (by norm_num) 25)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  norm_num
+
+/-! ## 1b. A sharp lower bound for `ϖ_K` (second-order telescoping, loss `≈ 10⁻⁹`) -/
+
+/-- `T_a(x) = (1/12)/(x + 5/24) - (143/20736)/(x + 5/24)³`. -/
+noncomputable def Ta (x : ℝ) : ℝ := (1 / 12) / (x + 5 / 24) - (143 / 20736) / (x + 5 / 24) ^ 3
+
+/-- `T_b(x) = (1/20)/(x - 11/40) - (133/32000)/(x - 11/40)³`. -/
+noncomputable def Tb (x : ℝ) : ℝ := (1 / 20) / (x - 11 / 40) - (133 / 32000) / (x - 11 / 40) ^ 3
+
+/-- `3/(3x+2) - 4/(4x+3) - (T_a(x) - T_a(x+1)) = γ((3h+1)u + h)/(u³(u+h)) ≥ 0`,
+`u = (x+5/24)(x+29/24)`, `h = 143/576`, `γ = h/36`. -/
+lemma tele_a (x : ℝ) (hx : 0 ≤ x) : Ta x - Ta (x + 1) ≤ 3 / (3 * x + 2) - 4 / (4 * x + 3) := by
+  have h1 : (0 : ℝ) < x + 5 / 24 := by linarith
+  have h2 : (0 : ℝ) < x + 1 + 5 / 24 := by linarith
+  have h3 : (0 : ℝ) < 3 * x + 2 := by linarith
+  have h4 : (0 : ℝ) < 4 * x + 3 := by linarith
+  have hu : (0 : ℝ) < (x + 5 / 24) * (x + 29 / 24) := by positivity
+  have hu' : (0 : ℝ) < (x + 5 / 24) * (x + 29 / 24) + 143 / 576 := by positivity
+  have h1' := h1.ne'
+  have h2' := h2.ne'
+  have h3' := h3.ne'
+  have h4' := h4.ne'
+  have hu1 := hu.ne'
+  have hu2 := hu'.ne'
+  rw [← sub_nonneg]
+  have key : 3 / (3 * x + 2) - 4 / (4 * x + 3) - (Ta x - Ta (x + 1)) =
+      (143 / 20736) * ((335 / 192) * ((x + 5 / 24) * (x + 29 / 24)) + 143 / 576) /
+        (((x + 5 / 24) * (x + 29 / 24)) ^ 3 * ((x + 5 / 24) * (x + 29 / 24) + 143 / 576)) := by
+    unfold Ta
+    field_simp
+    ring
+  rw [key]
+  positivity
+
+/-- The same for `5/(5x+1) - 4/(4x+1)` (`x ≥ 1`), with `x - 11/40`, `h' = 399/1600`, `γ' = h'/60`. -/
+lemma tele_b (x : ℝ) (hx : 1 ≤ x) : Tb x - Tb (x + 1) ≤ 5 / (5 * x + 1) - 4 / (4 * x + 1) := by
+  obtain ⟨y, hy, rfl⟩ : ∃ y : ℝ, 0 ≤ y ∧ x = y + 1 := ⟨x - 1, by linarith, by ring⟩
+  have h1 : (0 : ℝ) < y + 1 - 11 / 40 := by linarith
+  have h2 : (0 : ℝ) < y + 1 + 1 - 11 / 40 := by linarith
+  have h3 : (0 : ℝ) < 5 * (y + 1) + 1 := by linarith
+  have h4 : (0 : ℝ) < 4 * (y + 1) + 1 := by linarith
+  have hv : (0 : ℝ) < (y + 29 / 40) * (y + 69 / 40) := by positivity
+  have hv' : (0 : ℝ) < (y + 29 / 40) * (y + 69 / 40) + 399 / 1600 := by positivity
+  have h1' := h1.ne'
+  have h2' := h2.ne'
+  have h3' := h3.ne'
+  have h4' := h4.ne'
+  have hv1 := hv.ne'
+  have hv2 := hv'.ne'
+  have hz1 : (0 : ℝ) < y + 29 / 40 := by linarith
+  have hz2 : (0 : ℝ) < y + 69 / 40 := by linarith
+  have hz1' := hz1.ne'
+  have hz2' := hz2.ne'
+  rw [← sub_nonneg]
+  have key : 5 / (5 * (y + 1) + 1) - 4 / (4 * (y + 1) + 1) - (Tb (y + 1) - Tb (y + 1 + 1)) =
+      (133 / 32000) * ((2797 / 1600) * ((y + 29 / 40) * (y + 69 / 40)) + 399 / 1600) /
+        (((y + 29 / 40) * (y + 69 / 40)) ^ 3 * ((y + 29 / 40) * (y + 69 / 40) + 399 / 1600)) := by
+    unfold Tb
+    rw [show y + 1 - 11 / 40 = y + 29 / 40 by ring, show y + 1 + 1 - 11 / 40 = y + 69 / 40 by ring]
+    field_simp
+    ring
+  rw [key]
+  positivity
+
+lemma tail_a (N K : ℕ) (hNK : N ≤ K) :
+    Ta N - Ta K ≤ ∑ k ∈ Finset.Ico N K, ((3 : ℝ) / (3 * k + 2) - 4 / (4 * k + 3)) := by
+  induction K, hNK using Nat.le_induction with
+  | base => simp
+  | succ K hK ih =>
+    rw [Finset.sum_Ico_succ_top hK]
+    have h := tele_a (K : ℝ) (Nat.cast_nonneg K)
+    have e : ((K + 1 : ℕ) : ℝ) = (K : ℝ) + 1 := by push_cast; ring
+    rw [e]
+    linarith
+
+lemma tail_b (N K : ℕ) (hN : 1 ≤ N) (hNK : N ≤ K) :
+    Tb N - Tb K ≤ ∑ k ∈ Finset.Ico N K, ((5 : ℝ) / (5 * k + 1) - 4 / (4 * k + 1)) := by
+  induction K, hNK using Nat.le_induction with
+  | base => simp
+  | succ K hK ih =>
+    rw [Finset.sum_Ico_succ_top hK]
+    have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast le_trans hN hK
+    have h := tele_b (K : ℝ) hK1
+    have e : ((K + 1 : ℕ) : ℝ) = (K : ℝ) + 1 := by push_cast; ring
+    rw [e]
+    linarith
+
+lemma head_20 : (0.287302709637 : ℝ) ≤
+    ∑ k ∈ Finset.range 20, ((3 : ℝ) / (3 * k + 2) - 4 / (4 * k + 3)) +
+      ∑ k ∈ Finset.Ico (1 : ℕ) 20, ((5 : ℝ) / (5 * k + 1) - 4 / (4 * k + 1)) := by
+  norm_num [Finset.sum_range_succ, Finset.sum_Ico_eq_sum_range]
+
+/-- **Sharp lower bound for `ϖ_K`**: `0.29395989801 - T_a(K) - T_b(K) ≤ ϖ_K` for `K ≥ 20`
+(head of 20 terms exact, tails by `tele_a`, `tele_b`; at `K = 2¹⁹` the loss is `1.2·10⁻⁹`, against
+`8.9·10⁻⁷` for `varpiK_ge`). -/
+theorem varpiK_ge_sharp (K : ℕ) (hK : 20 ≤ K) :
+    (0.29395989801 : ℝ) - Ta K - Tb K ≤ varpiK K := by
+  have hsa : ∑ k ∈ Finset.range K, ((3 : ℝ) / (3 * k + 2) - 4 / (4 * k + 3)) =
+      ∑ k ∈ Finset.range 20, ((3 : ℝ) / (3 * k + 2) - 4 / (4 * k + 3)) +
+        ∑ k ∈ Finset.Ico 20 K, ((3 : ℝ) / (3 * k + 2) - 4 / (4 * k + 3)) :=
+    (Finset.sum_range_add_sum_Ico _ hK).symm
+  have hsb : ∑ k ∈ Finset.Ico 1 K, ((5 : ℝ) / (5 * k + 1) - 4 / (4 * k + 1)) =
+      ∑ k ∈ Finset.Ico (1 : ℕ) 20, ((5 : ℝ) / (5 * k + 1) - 4 / (4 * k + 1)) +
+        ∑ k ∈ Finset.Ico 20 K, ((5 : ℝ) / (5 * k + 1) - 4 / (4 * k + 1)) :=
+    (Finset.sum_Ico_consecutive _ (by norm_num) hK).symm
+  have ha := tail_a 20 K hK
+  have hb := tail_b 20 K (by norm_num) hK
+  have hh := head_20
+  have hT20 : (0.29395989801 : ℝ) ≤ 0.287302709637 + Ta ((20 : ℕ) : ℝ) + Tb ((20 : ℕ) : ℝ) := by
+    unfold Ta Tb
+    norm_num
+  unfold varpiK
+  rw [hsa, hsb]
+  linarith
+
+/-! ## 2. The constants and the forms -/
+
+/-- `τ = 6.5301349 - s₊` (`rho_le_sharp`). -/
+noncomputable def tauC (K n₁ : ℕ) : ℝ := 6.5301349 - sPlus K n₁
+
+/-- `σ⁺ = s₊ + log Λ_hi` (`cPS_upper`). -/
+noncomputable def sigPC (K n₁ : ℕ) : ℝ := sPlus K n₁ + Real.log (LamHi : ℝ)
+

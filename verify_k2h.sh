@@ -2,8 +2,9 @@
 # One-command reproduction of the numerical and exact checks behind the paper (about a minute on a laptop).
 # Run from the repository root:   PYTHON=/path/to/venv/bin/python zsh verify_k2h.sh
 # Every script can also be run on its own, e.g.  python3 scripts/k2h_small.py 5,3,4 1,2,3,4
-PY="${PYTHON:-python3}"   # python >= 3.10 with the packages of requirements.txt
+PY="${PYTHON:-python3}"   # python >= 3.12 with the packages of requirements.txt
 set -e
+set -o pipefail   # a failing program must not be hidden by the grep or tail that follows it
 echo "== 1. change-of-variable identities (symbolic) =="
 $PY scripts/k2h_identities.py
 echo "== 2. constants of the bound function: (5,3,4), (4,2,3), (46,28,37), and the Zeilberger-Zudilin point (3,3,2) =="

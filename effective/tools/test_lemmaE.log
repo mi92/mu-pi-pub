@@ -1,0 +1,13 @@
+n=3: q=84532652762578020, p=265567160907372048, E=3.3931885e-5
+Lemma E on 7998 denominators: failures = 0; min(bound/Delta) = 3.060e-178 at b = 369762361765621822530890363223
+n=2: T_n = -10.003437, smallest b with nhat(b) >= n: b = 1, log 2b = 0.693147
+n=3: T_n = -6.797967, smallest b with nhat(b) >= n: b = 1, log 2b = 0.693147
+n=4: T_n = -3.364170, smallest b with nhat(b) >= n: b = 1, log 2b = 0.693147
+n=5: T_n = -0.515473, smallest b with nhat(b) >= n: b = 1, log 2b = 0.693147
+n=6: T_n = 1.076950, smallest b with nhat(b) >= n: b = 2, log 2b = 1.386294
+n=7: T_n = 5.040229, smallest b with nhat(b) >= n: b = 78, log 2b = 5.049856
+n=8: T_n = 6.615932, smallest b with nhat(b) >= n: b = 374, log 2b = 6.617403
+n=9: T_n = 13.186439, smallest b with nhat(b) >= n: b = 266544, log 2b = 13.186442
+n=10: T_n = 13.186439, smallest b with nhat(b) >= n: b = 266544, log 2b = 13.186442
+n=11: T_n = 13.186439, smallest b with nhat(b) >= n: b = 266544, log 2b = 13.186442
+T_n <= log(2 b_min) in all tested cases: True

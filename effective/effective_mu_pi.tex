@@ -1,0 +1,792 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs,array,longtable}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{mainthm}{Theorem}
+\newtheorem*{lemmaE}{Lemma E}
+\newtheorem*{thmC}{Theorem C}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\src}[1]{{\small\texttt{#1}}}
+\newcommand{\nhat}{\hat n}
+\newcommand{\Qp}{Q^{+}}
+\newcommand{\Qm}{Q^{-}}
+
+\emergencystretch=2.5em
+\raggedbottom
+% Title block as in K2H_paper_v4 (name bold, affiliation below, dates in small italics)
+\makeatletter
+\def\@setauthors{%
+  \begingroup
+  \trivlist
+  \centering\footnotesize \@topsep30\p@\relax
+  \advance\@topsep by -\baselineskip
+  \item\relax
+  {\normalsize\bfseries\authors\par}%
+  {\normalsize ETH Zurich\par}%
+  \vspace{6pt}%
+  {\footnotesize\itshape 21 October 2026\enspace\textperiodcentered\enspace research round A-R680\enspace\textperiodcentered\enspace
+   companion to the paper on $\mu(\pi)\le6.0446$\par}%
+  \endtrivlist
+  \endgroup}
+\def\@evenhead{\normalfont\scriptsize\rlap{\thepage}\hfil}
+\makeatother
+
+\begin{document}
+
+\title[An effective irrationality measure for $\pi$]{An effective irrationality measure for $\pi$:\\
+$|\pi-a/b|>b^{-6.0482}$ for all $b\ge2$}
+\author{Michael Moor}
+\thanks{Research round A-R680 of the e$\cdot\pi$ research archive
+(orchestrator Claude Fable~5.1; computation lanes and this text Claude Opus). Every number in this note is copied from the round's
+write-up \src{EFFECTIVE.md} (version of 21 October 2026, 14:05) or from a lane report or log of the round; Appendix~\ref{app:sources}
+lists the sources.}
+\hypersetup{pdfauthor={Michael Moor},pdftitle={An effective irrationality measure for pi: |pi-a/b| > b\string^(-6.0482) for all b >= 2}}
+\date{}
+
+\begin{abstract}
+The paper \cite{K2H} proves $\mu(\pi)\le6.0446$: for every $\mu>6.0446$ there is a $b_0(\mu)$ with $|\pi-a/b|>b^{-\mu}$ for all
+integers $a$ and all integers $b\ge b_0(\mu)$, but the proof gives no value of $b_0(\mu)$. We make it effective. Theorem~1:
+$|\pi-a/b|>b^{-6.0482}$ for all integers $a$ and all integers $b\ge2$ (improved to $6.0455$ on 22 October; see the Addendum and \src{EFFECTIVE.md}~\S9). Theorem~2: an explicit $b_0(\mu)$ for every $\mu>6.04459$, for
+instance $b_0(6.048)\le10^{1.4298\cdot10^{11}}$ and $b_0(6.045)\le10^{8.3954\cdot10^{13}}$. The ingredients are a per-$n$ form of Hata's
+lemma that keeps all constants (Lemma~E); explicit two-sided bounds, valid for every $n$, for the integers of the K2H linear forms: for the
+growth of $c_n=2v_n$ a P-recurrence proved by a creative-telescoping certificate and an interval induction, for the multiplier
+$D_n^{(K)}$ an exact prime table up to $4\cdot10^{11}$ and, beyond it, published explicit forms of the prime number theorem (B\"uthe;
+B\"uthe and Johnston with the Riemann-hypothesis verification of Platt and Trudgian; Broadbent, Kadiri, Lumley, Ng and Wilk); and,
+for $2\le b<10^{13\,245\,318}$, $25\,697\,843$ certified partial quotients of $\pi$. The computed range of the proof is
+$n\le10^{38}$; beyond it a uniform bound for every $n\ge10^{30}$, combined with the Lean-checked exponent form of Lemma~E, covers all
+larger $b$.
+
+\medskip\noindent\textbf{Status (21 October 2026).} The computations are
+exact (integer), ball or interval computations with recorded logs, except the final bookkeeping, which is in double precision (item~R2);
+the analytic estimates are quoted from the primaries. Lean (final status, same day; Addendum at the end): Lemma~E, the recurrence of
+$c_n$ with its bounds, the multiplier bounds from the published estimates (as hypotheses) and the assembly are formalised; Theorem~2 in
+the closed form $\mu>6.04459707$, $b_0(\mu)=\lceil\exp(1.4246398\cdot10^{31}/(\mu-6.04459707))\rceil+1$ and Theorem~1 for
+$b\ge10^{122\,680\,112\,078}$ are machine-checked under those hypotheses (Lean~4 with Mathlib, no \texttt{sorry}, standard axioms);
+the prime table, the continued fraction and the assembly computation are not. Section~\ref{sec:repro} lists the trust base and the
+residual risks.
+\end{abstract}
+
+\maketitle
+
+\section{Results}\label{sec:results}
+
+Throughout, $a$ runs through $\Z$ and $b$ through the positive integers. Let $\mu(\pi)$ be the irrationality exponent
+\cite[Definition~1.1]{K2H}. The paper \cite{K2H} proves $\mu(\pi)\le6.0446$, that is, for every $\mu>6.0446$ there is a $b_0(\mu)$
+with $|\pi-a/b|>b^{-\mu}$ for all $a$ and all $b\ge b_0(\mu)$; no value of $b_0(\mu)$ is given.
+
+\begin{mainthm}[uniform, effective]\label{thm:1}
+For all integers $a$ and all integers $b\ge2$,
+\[
+\Bigl|\pi-\frac ab\Bigr|>b^{-6.0482},\qquad\text{in particular}\qquad\Bigl|\pi-\frac ab\Bigr|>b^{-6.05}.
+\]
+\end{mainthm}
+
+\begin{mainthm}[explicit $b_0$]\label{thm:2}
+For every $\mu>6.04459$ there is an explicit $b_0(\mu)$, computed by \src{tools/assemble.py} (\src{tools/assemble\_final2.log}), with
+$|\pi-a/b|>b^{-\mu}$ for all $a$ and all $b\ge b_0(\mu)$ (values rounded up in the last digit; Table~\ref{tab:b0}).
+\end{mainthm}
+
+\begin{table}[ht]
+\small
+\begin{tabular}{ll@{\qquad\qquad}ll}
+\toprule
+$\mu$ & $b_0(\mu)\le$ & $\mu$ & $b_0(\mu)\le$\\
+\midrule
+$\ge6.0482$ & $2$ (Theorem~\ref{thm:1}) & $6.0450$ & $10^{8.3954\cdot10^{13}}$\\
+$6.0480$ & $10^{1.4298\cdot10^{11}}$ & $6.0448$ & $10^{6.1975\cdot10^{14}}$\\
+$6.0470$ & $10^{4.0821\cdot10^{11}}$ & $6.0447$ & $10^{4.2233\cdot10^{15}}$\\
+$6.0460$ & $10^{2.0540\cdot10^{12}}$ & $6.04465$ & $10^{2.5016\cdot10^{16}}$\\
+$6.0455$ & $10^{7.6719\cdot10^{12}}$ & $6.0446$ & $10^{4.0137\cdot10^{18}}$\\
+ & & $6.04459$ & $10^{1.6254\cdot10^{26}}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Theorem~\ref{thm:2}: upper bounds for $b_0(\mu)=1+\max\{b:\mu_{\mathrm{eff}}(b)\ge\mu\}$ (Section~\ref{ss:steps}), as in
+\src{EFFECTIVE.md}~\S0: the five-digit values printed by \src{assemble.py} (\src{tools/assemble\_final2.log}, lines 52--63; rounded to
+nearest there), rounded up in the last digit. The row $6.0446$ is the exponent of \cite{K2H}; $6.04459$ is the last row above the floor
+(Section~\ref{ss:floor}). All rows are valid for every $b$: the grid covers $\log b<2.8241\cdot10^{38}$ and the tail bound of
+Section~\ref{ss:tail} covers every $b$ above a threshold that lies inside the grid (Table~\ref{tab:b0log}).}\label{tab:b0}
+\end{table}
+
+\subsection*{History}
+Mahler proved $|\pi-a/b|>b^{-42}$ for all $b\ge2$ in 1953 (as quoted in \cite[Table~1]{K2H}). The later bounds $8.0161$ (Hata
+\cite{Hata}), $7.6063$ (Salikhov \cite{Sal08}), $7.1032$ (Zeilberger and Zudilin \cite{ZZ}), $7.1019$ (Bai \cite{Bai}, preprint) and
+$6.0446$ \cite{K2H} are statements ``for all $b\ge b_0$'' without a value of $b_0$ (\src{EFFECTIVE.md}~\S0, \src{ROUND.md}).%
+\footnote{Table~1 of \cite{K2H} also lists Mignotte (1974, $20$), G.~Chudnovsky (1982, $19.8899944\ldots$) and Hata's $13.398$
+\cite{HataJNT}. Whether these come with an explicit $b_0$ was not examined in this round.}
+Theorem~\ref{thm:1} is the effective statement obtained from the integrals of \cite{K2H}; Theorem~\ref{thm:2} shows how close to
+$6.0446$ the effective version gets, and at which cost in $b_0$.
+
+\subsection*{What is used}
+The K2H linear forms and the four explicit ingredients of \cite{K2H}: $|J_n|\le4\rho^n$ with $\rho=1458809/10^9$
+\cite[Theorem~1.4(d)]{K2H}, the integrality of $D_nu_n$, $D_nv_n$ \cite[Theorem~1.4(b)]{K2H}, the windows of removable primes
+\cite[Lemma~8.1, Proposition~8.3(a)]{K2H}, and $c_n\le37811^n$ \cite[Lemma~6.2(c), Proposition~6.3]{K2H}; an effective per-$n$ form of Hata's lemma
+(Section~\ref{sec:lemmaE}); for the multiplier, an exact prime table up to $4\cdot10^{11}$ and, beyond it, the explicit estimates of
+\cite{Bu18}, \cite{Bu16,Jo22,PT21} and \cite{BKLNW}; for the growth of $c_n$, the P-recurrence of $c_n$, proved by a
+creative-telescoping certificate, and an explicit two-sided bound valid for every $n$ (Section~\ref{ss:cn}); for
+$2\le b<10^{13\,245\,318}$, $25.7$ million rigorously certified partial quotients of $\pi$ (Section~\ref{ss:cf}); for the steps beyond
+the computed grid, uniform bounds for every $n\ge10^{30}$ with the Lean-checked exponent form of Lemma~E (Section~\ref{ss:tail}). No
+numerical asymptotics and no limits enter the bounds.
+
+\subsection*{Where the published proof is ineffective}
+{\sloppy Read from the Lean sources of \cite{K2H} (directory \src{formal/RecMath/RecMath/PiMeasure/}), there are three places: (a)
+\src{K2H/MultRate.lean}: \src{DmultK\_rate} derives the size of $D_n^{(K)}$ from $\theta(x)/x\to1$ with no rate (the only use of the
+prime number theorem); (b) \src{K2H/Growth.lean}: \src{cPS\_growth} obtains the lower bound $c_n\ge e^{(r-\eta)n}$ from Fekete's lemma,
+with no $n_1(\eta)$; (c) \src{HataLemma.lean}: \src{key\_bound} hides $b_0$ in a limit $\eta\to0$ and uses the lower bound for $|q_n|$
+once, to exclude $a/b=p_N/q_N$ (compare \cite[Appendix~A.9]{K2H}). Explicit for all $n\ge1$ already: \src{Decay.lean}:
+\src{J534\_norm\_le} ($|J_n|\le4\rho^n$), \src{Growth.lean}: \src{cPS\_le} ($c_n\le37811^n$), \src{Integrality.lean}: \src{theoremA},
+\src{MultRate.lean}: \src{windowPrime\_removable}.\par}
+
+\section{An effective form of Hata's lemma}\label{sec:lemmaE}
+
+Hata's lemma \cite[Lemma~1.2]{K2H}, \cite[Remark~2.1]{Hata} turns the rates $\sigma$ of $|q_n|$ and $\tau$ of $|q_n\theta-p_n|$ into
+$\mu(\theta)\le1+\sigma/\tau$. Its proof \cite[Appendix~A.9]{K2H} chooses $n$ through an auxiliary $\eta\to0$ and therefore gives no
+explicit $b_0$. The following lemma is the same argument with the constants kept.
+
+\begin{lemmaE}
+Let $\theta$ be irrational. For $n\ge1$ let $q_n\ne0$ and $p_n$ be integers and $E_n$, $\Qp_n$, $\Qm_n>0$ real numbers with
+\[
+|q_n\theta-p_n|\le E_n,\qquad \Qm_n\le|q_n|\le\Qp_n,
+\]
+$(E_n)$ nonincreasing, $(\Qp_n)$ nondecreasing and $E_n/\Qm_n\to0$. For integers $a$ and $b\ge1$ let $\Delta=|\theta-a/b|$ and
+$N_1(b):=\min\{n:2bE_n\le1\}$ (assumed to exist; for the forms of Section~\ref{sec:seq}, $E_n\to0$). Then
+\[
+\Delta\ \ge\ \frac1{2b\,\Qp_{\nhat(b)}},\qquad
+\nhat(b):=\max\Bigl(\{N_1(b)\}\cup\bigl\{n>N_1(b):\ \Qm_{n-1}\le2b\,\Qp_nE_{n-1}\bigr\}\Bigr).
+\]
+\end{lemmaE}
+
+\begin{proof}
+For $n\ge N_1(b)$ we have $bE_n\le\frac12$, since $E$ is nonincreasing, and $q_na-p_nb=b(q_n\theta-p_n)-q_n(b\theta-a)$. If this integer
+is not $0$, then $1\le bE_n+\Qp_nb\Delta\le\frac12+\Qp_nb\Delta$, so $\Delta\ge1/(2b\Qp_n)$; if it is $0$, then $a/b=p_n/q_n$ and
+$\Delta\le E_n/\Qm_n$. Let $n'$ be the least $n\ge N_1(b)$ with $\Delta>E_n/\Qm_n$; it exists because $\Delta>0$ and $E_n/\Qm_n\to0$.
+Then $\Delta\ge1/(2b\Qp_{n'})$. If $n'>N_1(b)$, the index $n'-1\ge N_1(b)$ satisfies $\Delta\le E_{n'-1}/\Qm_{n'-1}$, so
+$1/(2b\Qp_{n'})\le E_{n'-1}/\Qm_{n'-1}$, i.e.\ $n'$ belongs to the set in the definition of $\nhat(b)$ and $n'\le\nhat(b)$. In both
+cases $n'\le\nhat(b)$, and $\Delta\ge1/(2b\Qp_{n'})\ge1/(2b\Qp_{\nhat(b)})$ because $\Qp$ is nondecreasing.
+\end{proof}
+
+With $E_n\approx e^{-\tau n}$, $\Qp_n\approx e^{\sigma^+n}$, $\Qm_n\approx e^{\sigma^-n}$ the lemma gives the exponent
+$1+\sigma^+/(\tau-(\sigma^+-\sigma^-))$: slack in the \emph{lower} bound of $|q_n|$ is subtracted from $\tau$ and costs as much as
+slack in $\tau$. This is why an explicit lower bound for $c_n$ with no loss in the rate was worth proving (Section~\ref{ss:cn}).
+The lemma was tested directly on the exact K2H forms for $n\le40$ (with $E_n=|q_n\pi-p_n|$ and $\Qp_n=\Qm_n=|q_n|$) and $7\,998$
+denominators $b$ up to $10^{30}$: $0$ failures (\src{tools/test\_lemmaE.py}, log \src{tools/test\_lemmaE.log}). It is also
+formalised in Lean (lane~D, theorem \src{lemmaE} in \src{formal/RecMath/RecMath/PiMeasure/Effective/HataEffective.lean}, in a slightly
+more general form: $N_1$ any index with $2bE_{N_1}\le1$, $\nhat$ any upper bound of the set, and $E_n/\Qm_n$ taking arbitrarily small
+values; Section~\ref{sec:repro}). Its exponent form with explicit constants, the Lean theorem \src{exponent\_of\_exp\_bounds}, is what
+covers the steps beyond the computed grid (Section~\ref{ss:tail}).
+
+\subsection{Reading off the numbers}\label{ss:steps}
+Put $\ell^\pm_n=\log Q^\pm_n$, $e_n=\log E_n$, $g_n:=\ell^-_{n-1}-\ell^+_n-e_{n-1}$ and
+\[
+T_n:=\min\bigl(-e_{n-1},\ \min_{m\ge n}g_m\bigr),
+\]
+the smallest value of $\log2b$ with $\nhat(b)\ge n$ (on the exact forms, $T_n\le\log2b_{\min}$ was checked against the definition
+for $n=2,\dots,11$, \src{tools/test\_lemmaE.log}). On the step $\nhat(b)=n$ the lemma gives $|\pi-a/b|\ge b^{-\mu_{\mathrm{eff}}(b)}$ with
+\[
+\mu_{\mathrm{eff}}(b)=\frac{\log2b+\ell^+_n}{\log b},
+\]
+which is decreasing in $b$. Hence
+\[
+\sup_{b\ge B}\mu_{\mathrm{eff}}(b)=\max_{\text{steps reaching }b\ge B}\Bigl(1+\frac{\log2+\ell^+_n}{T_n-\log2}\Bigr),\qquad
+b_0(\mu)=1+\max\{b:\mu_{\mathrm{eff}}(b)\ge\mu\}.
+\]
+The program \src{tools/assemble.py} evaluates these expressions on \emph{nodes}: ranges $[n_{\mathrm{lo}},n_{\mathrm{hi}}]$ of $n$ that carry
+one pair of bounds, linear in $n$ within the node. Within a node $e$ is decreasing and $g$ increasing, the supremum over the node's steps is
+bounded by its values at $n_{\mathrm{lo}}$, $n_{\mathrm{lo}}+1$ and $n_{\mathrm{hi}}$ (ratios of linear functions), the envelopes ``$E$
+nonincreasing'' and ``$\Qp$ nondecreasing'' are imposed across nodes, and the threshold for $b_0$ is taken conservatively
+(\src{assemble.py}, docstring and lines 187--256).
+
+\section{Explicit sequences for the K2H forms}\label{sec:seq}
+
+Let $N(z)$, $f(z)$, $J_n=u_n+v_n\pi$, $c_n=2v_n$, $\rho$, the windows and $D_n^{(K)}$, $\varpi_K$ be as in \cite[(1.1), (1.2),
+Theorem~1.4, (8.1), (8.2)]{K2H}. We take
+\[
+q_n=D_n^{(K_n)}c_n/2,\qquad p_n=-D_n^{(K_n)}u_n,\qquad E_n=4\rho^nD_n^{(K_n)},\qquad K_n=\min(K,\fl{\sqrt n/2}),
+\]
+so that all primes of the windows used are removable (\src{windowPrime\_removable}, $n\ge4K^2$; \cite[Proposition~8.3(a)]{K2H}),
+$q_n,p_n$ are integers and $|q_n\pi-p_n|=D_n^{(K_n)}|J_n|\le E_n$. Writing $L_n=\log D_n^{(K_n)}$,
+\[
+\ell^+_n=L^+_n+\gamma^+_n-\log2,\qquad \ell^-_n=L^-_n+\gamma^-_n-\log2,\qquad e_n=\log4+n\log\rho+L^+_n,
+\]
+where $L^-_n\le L_n\le L^+_n$ and $\gamma^-_n\le\log c_n\le\gamma^+_n$. The value of $K$ depends on the range of $n$ (all admissible
+windows for $n\le10^7$, $K=1000$ for $10^7<n\le10^{11}$, $K=K(n)$ chosen per $n$ beyond); Lemma~E only needs the envelopes.
+
+\subsection{The growth of \texorpdfstring{$c_n$}{cn}}\label{ss:cn}
+Here $c_n=[z^{4n}]\,N(z)^n(z^2-2)^{-4n}$ \cite[Theorem~1.4(a)]{K2H}, the constant term of $f(z)^n$ at $z=0$; $c_0=1$, $c_1=7345$,
+$c_2=197269821$, $c_3=6099036995857$. (Source: lane~B, \src{B\_recurrence/RESULT.md}.)
+
+\emph{The recurrence.} For every integer $n\ge0$,
+\[
+P_0(n)c_n+P_1(n)c_{n+1}+P_2(n)c_{n+2}+P_3(n)c_{n+3}=0
+\]
+(order $3$, degree $15$; the expanded $P_i$ are in \src{tools/recurrence\_c\_n.txt}), with
+\begin{align*}
+P_0&=-15(n+1)(n+2)(3n+1)(3n+2)(5n+1)(5n+2)(5n+3)(5n+4)\,A(n),\\
+P_1&=-12(n+2)(4n+1)(4n+3)\,B_{12}(n),\\
+P_2&=-16(4n+1)(4n+3)(4n+5)(4n+7)\,B_{11}(n),\\
+P_3&=128(n+3)(2n+5)(4n+1)(4n+3)(4n+5)(4n+7)(4n+9)(4n+11)\,A(n+1),
+\end{align*}
+{\footnotesize
+\begin{align*}
+A(n)&=9856486767n^{7}+144419781611n^{6}+897166680905n^{5}+3062628540919n^{4}\\
+&\quad+6204060236692n^{3}+7458042028998n^{2}+4926913622604n+1380146100480,\\
+B_{12}(n)&=5930510096889162n^{12}+107652146057508213n^{11}+872731657553086962n^{10}\\
+&\quad+4172724142570401377n^{9}+13085934935869004186n^{8}+28314001179985894619n^{7}\\
+&\quad+43269586712957587166n^{6}+46975673182804619411n^{5}+35893832748270424412n^{4}\\
+&\quad+18792880874596898268n^{3}+6390480013601961072n^{2}+1266034426528895712n\\
+&\quad+110468970597363840,\\
+B_{11}(n)&=95406977444181171n^{11}+1684148527871540056n^{10}+13161672564393638333n^{9}\\
+&\quad+59980434220206167202n^{8}+176674194182704001337n^{7}+352209020386989389676n^{6}\\
+&\quad+483452598814697074875n^{5}+455452103509601797298n^{4}+287692817757832739452n^{3}\\
+&\quad+115741210222125661608n^{2}+26650883189995870752n+2659016943400299840.
+\end{align*}}%
+Every coefficient of $P_0,P_1,P_2$ is negative and every coefficient of $P_3$ is positive, so $P_0,P_1,P_2<0<P_3$ for $n\ge0$ and
+$c_{n+3}=(|P_0|c_n+|P_1|c_{n+1}+|P_2|c_{n+2})/P_3$ has positive coefficients ($A(n+1)$ in $P_3$ is an apparent singularity). The
+leading coefficients are $9856486767\cdot(-84375,\,-115523712,\,-39647694848,\,2^{20})$, so the characteristic polynomial is the cubic
+$2^{20}\lambda^3-39647694848\lambda^2-115523712\lambda-3^35^5$ of \cite[Remark~6.4]{K2H}, with dominant root $\lambda_3$; put
+$r=\log\lambda_3=10.5403551116962447518012\ldots$ (lane~B's ball: $\pm1.1\cdot10^{-29}$).
+
+\emph{The certificate.} In $\Q(n)(z)$, with $n$ a symbol,
+\[
+\sum_{i=0}^3P_i(n)\frac{f(z)^i}{z}=\partial_zR(n,z)+nR(n,z)\frac{f'(z)}{f(z)},\qquad
+R(n,z)=\frac{(z-1)(z-2)(z^2-2z+2)\,T(n,z)}{z^{12}(z^2-2)^{11}},
+\]
+with $T\in\Z[n,z]$, $\deg_zT=42$, $\deg_nT=14$, coefficients of at most $116$ bits, and no denominator in $n$
+(\src{B\_recurrence/certificate.txt}: lines \src{a 12}, \src{b 11}, \src{PREFACTOR}, \src{dS 42}, \src{DELTA 1}, then one line
+\src{T j : c\_0 ... c\_14} of integer coefficients of $T_j(n)$, low degree first, for $T=\sum_jT_j(n)z^j$). The prefactor is the radical
+of $N$; the pole orders $12$ and $11$ and $\deg_zT=42$ are forced by local analysis (an ansatz with the full $N$ as prefactor is
+impossible, \src{RESULT.md}~\S2). The certificate was found by \src{find\_certificate.py} ($49$ equations in $43$ unknowns at integer
+$n_0$, unique solution, interpolation in $n$; $0.2$\,s) and verified by \src{prove\_recurrence.py}: [1a] sympy cancels
+$\sum_iP_if^i/z-(R'+nRf'/f)$ to $0$ with $n,z$ symbolic; [1b] independently, python-flint checks the identity cleared of denominators
+(degree $\le15$ in $n$) exactly in $\Z[z]$ at $n=0,\dots,40$; replacing $T$ by $T+1$ makes both checks fail; the recurrence also holds
+for the exact $c_n$, $n\le300$ (output \src{prove\_recurrence.out}: PASS). \emph{Proof of the recurrence from the identity:} multiply
+by $f^n$; then $\sum_iP_i(n)f^{n+i}/z=\frac{d}{dz}\bigl(R(n,z)f(z)^n\bigr)$. The right side has no $z^{-1}$ term in its Laurent expansion
+at $0$, and the coefficient of $z^{-1}$ on the left is $\sum_iP_i(n)c_{n+i}$.
+
+\begin{thmC}[lane~B]
+For every integer $n\ge1$, with $r=\log\lambda_3$,
+\[
+rn-\tfrac12\log n-1.6385800231\ \le\ \log c_n\ \le\ rn-\tfrac12\log n-1.6264546152 .
+\]
+\end{thmC}
+
+\begin{proof}[Proof (sketch; \src{alln\_bounds.py}, Part~C; \src{RESULT.md}~\S7)]
+(1) The ratios $\rho_k=c_{k+1}/c_k$ satisfy $\rho_{k+2}=F(k;\rho_k,\rho_{k+1})$ with $F(k;x,y)=q_2+q_1/y+q_0/(xy)$,
+$q_i=-P_i(k)/P_3(k)>0$; $F$ is decreasing in $x$ and in $y$. (2) Band: $L_k=\lambda_3(1-\frac1{2k}-\frac1{k^2})$,
+$U_k=\lambda_3(1-\frac1{2k}+\frac1{k^2})$. (3) Induction step: (I) $F(k;U_k,U_{k+1})\ge L_{k+2}$ and (II) $F(k;L_k,L_{k+1})\le U_{k+2}$;
+multiplied by $P_3xy\,k^2(k+1)^2(k+2)^2$ they become polynomial inequalities $\Phi(k)\ge0$ of degree $21$ with coefficients in
+$\Q(\lambda_3)$. (4) After the shift $k=3+t$ every coefficient of both polynomials is $0$ or positive (the cubic is irreducible, so a
+zero coefficient is detected exactly; signs of the others certified in arb at $2000$ bits; the top two coefficients vanish identically,
+corresponding to the characteristic equation and to the exponent $-\frac12$). So the step holds for all $k\ge3$ (a Descartes-type
+certificate). (5) Base case: $\rho_3,\rho_4$, computed from the exact $c_3,c_4,c_5$, lie in the band. Hence $\rho_k\in[L_k,U_k]$ for all
+$k\ge3$. (6) Telescoping with $\log(1-x)\ge-x-x^2$ ($0\le x\le\frac34$), $\log(1-y)\le-y$,
+$\log(n/N)\le\sum_{k=N}^{n-1}1/k\le\log((n-1)/(N-1))$ and $\sum_{k\ge N}1/k^2\le1/(N-1)$ gives, for $n\ge N$,
+$rn-\frac12\log n-K_{\mathrm{lo}}(N)\le\log c_n\le rn-\frac12\log n-K_{\mathrm{hi}}(N)$ with
+$K_{\mathrm{lo}}(N)=rN-\frac12\log N-\log c_N+(3/2+(\frac12+1/N)^2)/(N-1)$ and $K_{\mathrm{hi}}(N)=rN-\frac12\log N-\log c_N-1/(N-1)$.
+(7) With $N=300$ and the exact $c_{300}$: $K_{\mathrm{lo}}=[1.63566312515\pm4.00\cdot10^{-12}]$,
+$K_{\mathrm{hi}}=[1.62645461530\pm1.64\cdot10^{-12}]$; for $n<300$ the exact $c_n$ are used. The lower constant $1.6385800231$ is
+attained at $n=1$ ($r-\log7345$); both constants are rounded outward.
+\end{proof}
+
+Lane~B also gives (\src{RESULT.md}~\S4,~\S7) ball enclosures of $\log c_n$ for $n\le10^7$ (arb, $128$ bits; relative radius of the
+balls of $c_n$ below $2^{-101}$; files \src{logc\_lo\_1e7.npy}, \src{logc\_hi\_1e7.npy}) and, from them, Theorem~B with the upper
+constant $1.6297708725$ and, for $n\ge10^7$, the lower constant $1.6297711476$; these are not needed. The assembly uses
+\[
+\gamma^+_n=\min\bigl(r'n,\ r_{\mathrm{hi}}n-\tfrac12\log n-1.6264546152\bigr),\qquad
+\gamma^-_n=r_{\mathrm{lo}}n-\tfrac12\log n-1.6385800231,
+\]
+with $r'=10.54035511170$ (the bound $c_n\le(\widetilde P(x)/x^4)^n$ of \cite[Lemma~6.2(c)]{K2H} at $x=0.391269243$, rounded up),
+$[r_{\mathrm{lo}},r_{\mathrm{hi}}]=[10.5403551116962447,\,10.5403551116962448]$, and the enclosures for $n\le10^7$.
+
+\subsection{The multiplier}\label{ss:mult}
+For $K\ge1$ (integer division in the endpoints, \src{A\_sieve/theta\_blocks.c}),
+\[
+L_n^{(K)}=\log D_n^{(K)}=\psi(4n)-\sum_{k<K}\Bigl[\theta\Bigl(\fl{\tfrac{3n}{3k+2}}\Bigr)-\theta\Bigl(\fl{\tfrac{4n}{4k+3}}\Bigr)\Bigr]
+-\sum_{1\le k<K}\Bigl[\theta\Bigl(\fl{\tfrac{5n}{5k+1}}\Bigr)-\theta\Bigl(\fl{\tfrac{4n}{4k+1}}\Bigr)\Bigr].
+\]
+We write the endpoints as $\fl{\beta_kn}$ (right ends $3/(3k+2)$, $5/(5k+1)$) and $\fl{\alpha_kn}$ (left ends $4/(4k+3)$, $4/(4k+1)$).
+Three ranges of $n$ are used.
+
+\emph{(i) $n\le10^7$: exact.} All admissible windows, prime table to $4\cdot10^7$ (\src{tools/explore\_D.py}, float64; $156$\,s). Four
+values were recomputed independently by lane~A (agreement within the printed precision, largest difference $3.4\cdot10^{-7}$,
+\src{A\_sieve/CHECKS.md}~\#4). These values enter only as the previous node of $n=10^7+1$; the corresponding $b$ are covered by the
+continued fraction (Section~\ref{ss:cf}).
+
+\emph{(ii) $10^7<n\le10^{11}$: an exact prime table (lane~A).} The blocks $[n_{\mathrm{lo}},n_{\mathrm{hi}}]$ with
+$n_j=\fl{10^7(1+10^{-5})^j}$ ($921\,039$ blocks, $K=1000$, file \src{A\_sieve/blocks\_1e7\_1e11.txt}) carry
+\[
+L^+=\psi(4n_{\mathrm{hi}})-\sum_k\bigl[\theta(\fl{\beta_kn_{\mathrm{lo}}})-\theta(\fl{\alpha_kn_{\mathrm{hi}}})\bigr],\qquad
+L^-=\psi(4n_{\mathrm{lo}})-\sum_k\bigl[\theta(\fl{\beta_kn_{\mathrm{hi}}})-\theta(\fl{\alpha_kn_{\mathrm{lo}}})\bigr],
+\]
+which bound $L_n$ for every $n$ of the block because $\theta$, $\psi$ and the endpoints are nondecreasing. The prime table up to
+$X=4\cdot10^{11}+10$ is computed by a segmented sieve (\src{theta\_blocks.c}). Each term is the libm double $\mathrm{fl}(\log p)$; for
+$p\ge2$ this is an integer multiple of $2^{-53}$ and less than $2^5$, so all sums ($\theta$, $\psi$, block combinations) are formed
+\emph{exactly} in $128$-bit fixed point. The only rounding is libm's $\log$, assumed to be within $1$\,ulp, i.e.\
+$|\mathrm{fl}(\log p)-\log p|\le2^{-48}$: a bound built from $N$ terms errs by at most $N2^{-48}$. The margin actually added outward is
+$(4B+32)N2^{-53}$ with $B=25$ for $4n_{\mathrm{hi}}\le7.2\cdot10^{10}$ and $B=27$ otherwise (it would cover a libm error of up to
+$4.1$\,ulp per term); decimal output is rounded in the safe direction. The relative block width $(L^+-L^-)/n_{\mathrm{lo}}$ lies in
+$[0.000222,0.000389]$; relative to $n$, the one-sided loss is $\approx17.3w\approx1.7\cdot10^{-4}$ from the blocking ($w=10^{-5}$) and
+$\approx2/(15K)\approx1.3\cdot10^{-4}$ from the dropped windows.
+CPU time: $53.3$\,s for the table to $4\cdot10^{10}$ and $389.4$\,s for the extension to $4\cdot10^{11}$. Table~\ref{tab:checks}
+lists the $28$ checks (all PASS).
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\textwidth}p{0.83\textwidth}}
+\toprule
+\# & check (\src{A\_sieve/CHECKS.md})\\
+\midrule
+1, E1 & $\pi(10^k)$ for $k\le11$ equal to the known values ($\pi(10^{11})=4118054813$); 2: $\pi(4\cdot10^{10})=1711955433$\\
+3, E2 & $\theta(x)$ and $\psi(x)-\theta(x)$ against Dusart's Tables 6.1/6.2 \cite{Du10}: $40$ rows ($10^6\le x\le4\cdot10^{10}$) and
+$49$ rows ($10^6\le x\le4\cdot10^{11}$); max deviation $4.91\cdot10^{-7}$ resp.\ $4.95\cdot10^{-7}$ (table rounding)\\
+4, 5 & exact $L_n$ with all windows at $n=10^6,1107624,4264665,10^7$ against the orchestrator's values (range (i)); $L_{10^7}^{(1000)}-L_{10^7}^{(\mathrm{all})}$
+equals the dropped windows $k=1000,\dots,1580$ ($458.496681133$)\\
+6 & single-$n$ value $L^{(1000)}_{10^8}$ recomputed by numpy with exact integer sums (difference $7.7\cdot10^{-11}$, print rounding)\\
+7 & numpy recomputation of $13$ blocks near $n=10^7$: C program $-$ exact $=$ applied margin; containment $L^-\le L_n\le L^+$ for every $n$ in them\\
+8 & libm $\log$ against mpmath on $279\,988$ values: max error $0.5001$\,ulp (premise $\le1$\,ulp)\\
+9, E10 & independent short-interval recomputation (python-flint primality) of block increments and widths up to $n\approx10^{11}$\\
+10, E11 & stream path against an independent ``extras'' path for $8$ blocks spread over the range: bit-identical\\
+11, E12 & compensated double running $\theta$ against the exact int128 sum, within the compensated-summation bound\\
+12--14, E4--E6 & contiguous cover of $[10^7,10^{11}]$; block boundaries recomputed for all $j$ in 256-bit fixed point; $L^-<L^+$\\
+15, E9 & exact single-$n$ values $L^{(1000)}_n$, $n=10^7,\dots,10^{11}$, lie inside their blocks\\
+E3, E7, E8 & checkpoints common with the $4\cdot10^{10}$ run identical; common blocks $j\le690777$ bit-for-bit identical; old last block nested in the new one\\
+E13 & margin rule: $B=27$ exactly for the $171\,482$ blocks with $4n_{\mathrm{hi}}>7.2\cdot10^{10}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The $28$ checks of lane~A ($15$ for the table to $4\cdot10^{10}$, $13$ for the extension E1--E13); all PASS.}\label{tab:checks}
+\end{table}
+
+\emph{(iii) $n>10^{11}$: closed forms with published estimates} (\src{assemble.py}: \src{remainders}). For a window with endpoints
+$y=\fl{\beta n}>y'=\fl{\alpha n}$ use $\theta(y)\ge y-1-E_{\mathrm{dn}}(y)$ and $\theta(y')\le y'+E_{\mathrm{up}}(y')$; this gives
+\begin{align*}
+L_n&\le U(n):=(4-\varpi_K)n+\psi_{\mathrm{up}}(4n)+(2K-1)+\sum_k\bigl[E_{\mathrm{dn}}(\beta_kn)+E_{\mathrm{up}}(\alpha_kn)\bigr],\\
+L_n&\ge V(n):=(4-\varpi_K)n-\psi_{\mathrm{dn}}(4n)-(2K-1)-\sum_k\bigl[E_{\mathrm{up}}(\beta_kn)+E_{\mathrm{dn}}(\alpha_kn)\bigr],
+\end{align*}
+where $E_{\mathrm{dn}},E_{\mathrm{up}},\psi_{\mathrm{up}},\psi_{\mathrm{dn}}$ come from the following published theorems, quoted from the
+primaries in \src{lit/}.
+\begin{itemize}
+\item $y\le10^{19}$: $E_{\mathrm{dn}}(y)=1.95\sqrt y$, $E_{\mathrm{up}}(y)=0$, $\psi_{\mathrm{up}}(x)=\psi_{\mathrm{dn}}(x)=0.94\sqrt x$, by
+B\"uthe \cite[Theorem~2]{Bu18}: $|x-\psi(x)|\le0.94\sqrt x$ for $11<x\le10^{19}$ (1.5); $x-\vartheta(x)\le1.95\sqrt x$ for
+$1423\le x\le10^{19}$ (1.6); $x-\vartheta(x)>0.05\sqrt x$ for $1\le x\le10^{19}$ (1.7).
+\item $10^{19}<y\le1.101\cdot10^{26}$: $E_{\mathrm{dn}}(y)=E_{\mathrm{up}}(y)=\sqrt y\log^2y/(8\pi)$, with $\log^2y\le\log^2(1.5n)$.
+B\"uthe \cite[Theorem~2]{Bu16}: if the Riemann hypothesis holds for $0<\Im(\rho)\le T$, then under the condition
+$4.92\sqrt{x/\log x}\le T$ one has $|\psi(x)-x|\le\frac{\sqrt x}{8\pi}\log(x)^2$ for $x>59$ and
+$|\vartheta(x)-x|\le\frac{\sqrt x}{8\pi}\log(x)^2$ for $x>599$. With the verification height $T=3\cdot10^{12}$ of Platt and Trudgian
+\cite{PT21}: Johnston \cite[Proposition~3.1]{Jo22} ($|\theta(x)-x|<\frac{\sqrt x}{8\pi}\log^2(x)$ for $599\le x\le2.169\cdot10^{25}$),
+\cite[Theorem~3.2, (3.4)]{Jo22} (the same bound for $x\ge599$ under the condition $\frac{9.06}{\log\log x}\sqrt{x/\log x}\le T$) and
+\cite[Corollary~3.3]{Jo22}: ``The bounds (3.3)--(3.6) hold for $x\le1.101\cdot10^{26}$.''
+\item $y>1.101\cdot10^{26}$: $E=\varepsilon y$ with $(m_0,M_0)=(1.1344\cdot10^{-9},\,1.1199\cdot10^{-9})$ for $y>e^{50}$ and
+$(1.2312\cdot10^{-11},\,1.2215\cdot10^{-11})$ for $y>e^{60}$ ($E_{\mathrm{dn}}=m_0y$, $E_{\mathrm{up}}=M_0y$), from Broadbent, Kadiri,
+Lumley, Ng and Wilk \cite[Table~14]{BKLNW}: ``$(1-m_0)x<\theta(x)<(1+M_0)x$ for all $x>X_0=X_1$'' (rows $\log X_0=50$ and $60$). The
+same paper gives \cite[Corollary~2.1]{BKLNW}: $\theta(x)\le(1+1.93378\cdot10^{-8})x$ for all $x\ge0$ (listed in the trust base of
+\src{EFFECTIVE.md}~\S6).
+\item $\psi(x)\le\theta(x)+2\sqrt x\log x$ (Mathlib \src{Chebyshev.abs\_psi\_sub\_theta\_le\_sqrt\_mul\_log}); so for $x>10^{19}$,
+$\psi_{\mathrm{up}}(x)=E_{\mathrm{up}}(x)+2\sqrt x\log x$ and $\psi_{\mathrm{dn}}(x)=E_{\mathrm{dn}}(x)$.
+\end{itemize}
+\emph{Choice of $K$.} Any $K$ with $4K^2\le n$ is valid. The program takes, for each node, the best of nine candidates
+$K=\min(\max(\fl{c\,n^{1/3}},2),\fl{\sqrt n/2})$, $c\in\{0.03,0.06,0.1,0.15,0.25,0.4,0.7,1.2,2.0\}$, i.e.\ the one with the smallest
+$U(n)$; this gives $K=464$ at $n=10^{11}+1$, $1000$ at $10^{12}$, $10\,000$ at $10^{15}$ and $464\,158$ at $10^{20}$. Where the
+classification of an endpoint into the ranges above is ambiguous in floating point, both choices are evaluated and the larger bound is
+kept. \emph{Nodes.} A geometric grid of relative width $10^{-5}$ from $n=10^{11}+1$ to $n=10^{38}$ ($6\,217\,012$ nodes); within a node
+$U(n)\le(4-\varpi_K)n+R(n_{\mathrm{hi}})$ and $V(n)\ge(4-\varpi_K)n-R'(n_{\mathrm{hi}})$ with increasing remainders $R,R'$, so the bounds
+are linear in $n$.
+
+\subsection{Small \texorpdfstring{$b$}{b}: the continued fraction of \texorpdfstring{$\pi$}{pi}}\label{ss:cf}
+(Lane~C, \src{C\_cf/CF.md}, run \src{C\_cf/run\_P88000000.out}.) Arb's \src{arb\_const\_pi} at $P=88\,000\,000$ bits returns a ball
+$[m2^{e}\pm r2^{f}]$ containing $\pi$; the program forms the rationals $L=m2^e-r2^f$ and $U=m2^e+r2^f$ exactly, so $L<\pi<U$ and
+$\log_2(U-L)=-87\,999\,997.000$. Euclid's algorithm on $L$ and $U$ in lockstep (with a Lehmer/half-gcd-type acceleration that only widens
+the enclosing interval) stops at the first disagreement (next quotient $20$ from $L$, $32$ from $U$) and returns $a_0,\dots,a_K$ with
+$K=25\,697\,843$.
+
+\begin{lemma}[cylinders are intervals]
+The set of real $x$ whose continued-fraction algorithm outputs $c_0,\dots,c_j$ is an interval. Hence, if $L<\pi<U$ and the expansions of
+$L$ and $U$ both begin with $c_0,\dots,c_j$, so does that of $\pi$.
+\end{lemma}
+
+\begin{lemma}[cylinder certificate]
+Let $[[p_K,p_{K-1}],[q_K,q_{K-1}]]=\prod_{i=0}^K[[a_i,1],[1,0]]$ with $a_1,\dots,a_K\ge1$. If $x$ lies strictly between $p_K/q_K$ and
+$(p_K+p_{K-1})/(q_K+q_{K-1})$, then $x=[a_0;a_1,\dots,a_K,y]$ with $y>1$, so the first $K+1$ partial quotients of $x$ are
+$a_0,\dots,a_K$.
+\end{lemma}
+
+The second lemma makes the list self-certifying: from the list alone the program recomputes the matrix product, checks
+$p_Kq_{K-1}-p_{K-1}q_K=(-1)^{K+1}$ and checks by exact cross-multiplication that $L$ and $U$ lie strictly inside the cylinder; both hold.
+An independent enclosure from MPFR gives the identical prefix of $25\,697\,844$ terms. $q_K$ has $43\,999\,996$ bits,
+$\log_{10}q_K=13\,245\,318.486112$ and $\log q_K=[30\,498\,472.898080009171\pm4.83\cdot10^{-13}]$; CPU time $237.3$\,s.
+
+\emph{Criterion} (\src{CF.md}~\S2, with the classical Lemmas on convergents \cite{Khinchin,HW}). For $k\ge1$, $q_k\le b<q_{k+1}$ and any
+$a$: $|\pi-a/b|\ge|q_k\pi-p_k|/b>1/(b(q_k+q_{k+1}))\ge1/(b(a_{k+1}+2)q_k)$, hence $|\pi-a/b|>b^{-\mu}$ as soon as
+$\mu\ge2+\log(a_{k+1}+2)/\log q_k$. The maximum of this ratio over $1\le k<K$ is $\log17/\log7=1.455983641090347595942\ldots$ ($k=1$;
+next: $\log294/\log113=1.2022664493$ at $k=3$; at most $0.196872$ for $k\ge4$). The test $(6.05-2)\log q_k>\log(a_{k+1}+2)$ holds for
+all $25\,697\,842$ indices $1\le k\le K-1$ (Arb comparisons). For $2\le b\le6$ a direct evaluation shows that $\mu>2.82018168049$ suffices
+($b=2$).
+
+\emph{The sharp exponent of the small range.} For $q_k\le b<q_{k+1}$ the worst $b$ is $q_k$, with exponent
+$e_k=-\log|\pi-p_k/q_k|/\log q_k$: $e_1=3.42928833728180$ ($22/7$), $e_2=2.01439906055985$, $e_3=3.20195874260656$ ($355/113$),
+$e_4=2.04390537059766$, and $e_k<3.2023$ for $k\ge2$. Hence: \emph{for all $a$ and all $2\le b<q_K=10^{13\,245\,318.49}$,
+$|\pi-a/b|>b^{-\mu}$ holds if and only if $\mu>3.42928833728180\ldots$} (attained at $b=7$; in particular ``$\mu=3$'' fails, because
+$|\pi-22/7|=0.0012645<7^{-3}$). The largest $k$ with $q_k<e^{2.82\cdot10^7}$ is $k^*=23\,761\,243$, so the continued fraction covers all
+$b<e^{2.82\cdot10^7}$.
+
+\section{Assembly and results}\label{sec:assembly}
+
+\src{tools/assemble.py} builds $17\,138\,050$ nodes: single-$n$ nodes up to $n=10^7$ (range (i)), the lane-A blocks up to $10^{11}$
+(range (ii)) and the analytic grid up to $10^{38}$ (range (iii)); the final run takes $125$\,s (\src{tools/assemble\_final2.log}; the
+earlier run with the grid to $10^{32}$, \src{tools/assemble\_final.log}, prints the same values in Tables~\ref{tab:diag}
+and~\ref{tab:sup}). Table~\ref{tab:diag} shows, per decade, the excess of the upper bound of the multiplier over the
+limit rate, the width of its two-sided bound and the node exponent; Table~\ref{tab:sup} the supremum of $\mu_{\mathrm{eff}}$ over
+$b\ge B$.
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{rrrr@{\qquad}rrrr}
+\toprule
+$n\approx$ & $L^+/n-(4-\varpi)$ & $(L^+-L^-)/n$ & $\mu_{\mathrm{node}}$ & $n\approx$ & $L^+/n-(4-\varpi)$ & $(L^+-L^-)/n$ & $\mu_{\mathrm{node}}$\\
+\midrule
+$10^{3}$ & $-5.988\cdot10^{-3}$ & $0$ & $6.066991$ & $10^{13}$ & $+1.753\cdot10^{-4}$ & $2.27\cdot10^{-4}$ & $6.045369$\\
+$10^{4}$ & $+1.016\cdot10^{-3}$ & $0$ & $6.050174$ & $10^{14}$ & $+8.154\cdot10^{-5}$ & $1.06\cdot10^{-4}$ & $6.044951$\\
+$10^{5}$ & $-7.723\cdot10^{-4}$ & $0$ & $6.043325$ & $10^{16}$ & $+1.760\cdot10^{-5}$ & $2.28\cdot10^{-5}$ & $6.044667$\\
+$10^{6}$ & $+1.045\cdot10^{-4}$ & $0$ & $6.044895$ & $10^{18}$ & $+3.797\cdot10^{-6}$ & $4.93\cdot10^{-6}$ & $6.044605$\\
+$10^{7}$ & $+3.665\cdot10^{-4}$ & $0$ & $6.046346$ & $10^{20}$ & $+1.023\cdot10^{-6}$ & $1.45\cdot10^{-6}$ & $6.044593$\\
+$10^{8}$ & $+3.263\cdot10^{-4}$ & $3.55\cdot10^{-4}$ & $6.045970$ & $10^{22}$ & $+4.349\cdot10^{-7}$ & $7.44\cdot10^{-7}$ & $6.044590$\\
+$10^{9}$ & $+3.180\cdot10^{-4}$ & $3.45\cdot10^{-4}$ & $6.045950$ & $10^{25}$ & $+3.569\cdot10^{-7}$ & $6.87\cdot10^{-7}$ & $6.044590$\\
+$10^{10}$ & $+3.274\cdot10^{-4}$ & $3.46\cdot10^{-4}$ & $6.045972$ & $10^{28}$ & $+5.606\cdot10^{-8}$ & $8.54\cdot10^{-8}$ & $6.044588$\\
+$10^{11}$ & $+8.082\cdot10^{-4}$ & $1.04\cdot10^{-3}$ & $6.048179$ & & & & \\
+$10^{12}$ & $+3.767\cdot10^{-4}$ & $4.86\cdot10^{-4}$ & $6.046264$ & & & & \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Node diagnostics at the first node with $n_{\mathrm{lo}}\ge n$ (\src{assemble\_final2.log}, lines 5--22); $\varpi$ is the
+limit of $\varpi_K$, $L^\pm$ are the bounds of the node, $\mu_{\mathrm{node}}$ the bound for $\mu_{\mathrm{eff}}$ on its steps. For
+$n\le10^7$ the nodes carry the exact $L_n$ (width $0$); $10^8$--$10^{10}$ are lane-A blocks; from $10^{11}$ on the analytic bounds.}\label{tab:diag}
+\end{table}
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{llrr}
+\toprule
+$B$ & $=10^{\cdots}$ & $\sup_{b\ge B}\mu_{\mathrm{eff}}(b)\le$ & attained at the node $n=$\\
+\midrule
+$e^{2.82\cdot10^4}$ & $10^{1.22\cdot10^4}$ & $6.089054$ & $14306$\\
+$e^{2.82\cdot10^5}$ & $10^{1.22\cdot10^5}$ & $6.057444$ & $117183$\\
+$e^{2.82\cdot10^7}$, \dots, $e^{2.82\cdot10^{11}}$; $e^{3.05\cdot10^7}$ & & $6.048179$ & $100000000001$\\
+$e^{2.82\cdot10^{12}}$ & $10^{1.22\cdot10^{12}}$ & $6.046264$ & $998854056938$\\
+$e^{2.82\cdot10^{14}}$ & $10^{1.22\cdot10^{14}}$ & $6.044951$ & $99861115459776$\\
+$e^{2.82\cdot10^{16}}$ & $10^{1.22\cdot10^{16}}$ & $6.044667$ & $9985680039596938$\\
+$e^{2.82\cdot10^{18}}$ & $10^{1.22\cdot10^{18}}$ & $6.044605$ & $998544825783150976$\\
+$e^{2.82\cdot10^{20}}$ & $10^{1.22\cdot10^{20}}$ & $6.044593$ & $99854161867742199808$\\
+$e^{2.82\cdot10^{25}}$ & $10^{1.22\cdot10^{25}}$ & $6.044590$ & $99998091178279300761649152$\\
+$e^{2.82\cdot10^{28}}$ & $10^{1.22\cdot10^{28}}$ & $6.044588$ & $9991480670670931650712436736$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Upper bounds for $\sup_{b\ge B}\mu_{\mathrm{eff}}(b)$ over the grid (\src{assemble\_final2.log}, lines 23--38). The row $6.048179$ is
+printed for $B=e^{3.05\cdot10^7}$ (the program's \src{-{}-Bcf}) and for $B=e^{2.82\cdot10^k}$, $k=7,\dots,11$; it comes from the first
+analytic node, $n=10^{11}+1$, at $\log b=2.822\cdot10^{11}$.}\label{tab:sup}
+\end{table}
+
+\subsection{The tail beyond the grid}\label{ss:tail}
+{\sloppy(\src{EFFECTIVE.md}~\S3.4; the tail section of \src{assemble.py}; \src{assemble\_final2.log}, lines 40--43.) The grid bounds the steps
+$n\le10^{38}$. For every $n\ge N_T=10^{30}$ take the fixed number $K_T=10^7$ of windows ($4K_T^2\le N_T$, so all window primes are
+removable) and $q_n=D_n^{(K_T)}c_n/2$, $p_n=-D_n^{(K_T)}u_n$. Every window endpoint is then at least $N_T/K_T=10^{23}$, where the worst
+relative error of the estimates of Section~\ref{ss:mult}(iii) is $\mathrm{rel}_{\mathrm{dn}}=1.1344\cdot10^{-9}$,
+$\mathrm{rel}_{\mathrm{up}}=1.1199\cdot10^{-9}$ (the row $\log X_0=50$ of \cite[Table~14]{BKLNW}; the relative error
+$\log^2y/(8\pi\sqrt y)$ of the Riemann-hypothesis-type bound is decreasing in $y$ and smaller there). Hence, for all $n\ge N_T$,
+\begin{multline*}
+L_n\le s_+n,\qquad s_+=4-\varpi_{K_T}+4\,\mathrm{rel}_{\mathrm{up}}+\frac{2\sqrt{4N_T}\log(4N_T)}{N_T}+\frac{2K_T-1}{N_T}\\
++\mathrm{rel}_{\mathrm{dn}}\sum_k\beta_k+\mathrm{rel}_{\mathrm{up}}\sum_k\alpha_k=(4-\varpi)+9.38\cdot10^{-8},
+\end{multline*}
+and symmetrically $L_n\ge s_-n$ with $s_-=(4-\varpi)-6.72\cdot10^{-8}$ (the sublinear terms are decreasing in $n$ and are taken at
+$N_T$). With Theorem~C and $r'$ of Section~\ref{ss:cn}, for all $n\ge N_T$,
+\[
+|q_n|\le e^{(s_++r')n},\qquad |q_n|\ge e^{(s_-+r_{\mathrm{lo}}-\delta_C)n},\qquad |q_n\pi-p_n|\le e^{-(-\log\rho-s_+)n+\log4},
+\]
+where $\delta_C=(\frac12\log N_T+1.6385800231+\log2)/N_T$.
+These are the hypotheses of the Lean theorem \src{exponent\_of\_exp\_bounds} (lane~D) with $\tau=-\log\rho-s_+$, $\sigma^+=s_++r'$,
+$\sigma^-=s_-+r_{\mathrm{lo}}-\delta_C$, $c_E=\log4$, $c^+=c^-=0$ and $n_1=N_T$. It gives, for every
+$\mu>\kappa_T:=1+\sigma^+/(\tau-(\sigma^+-\sigma^-))=6.044588604$ and all integers $a$ and
+\begin{gather*}
+b\ \ge\ b_T(\mu):=\bigl\lceil\exp\bigl(\mathrm{logCE}/(\mu-\kappa_T)\bigr)\bigr\rceil+1,\\
+\mathrm{logCE}=\kappa_T\log2+\sigma^+\Bigl(n_1+2+\frac{c_E+c^++c^-+\sigma^+}{\tau-(\sigma^+-\sigma^-)}\Bigr)+c^+=1.4246\cdot10^{31},
+\end{gather*}
+the bound $|\pi-a/b|>b^{-\mu}$. The grid covers $\log b<2.8241\cdot10^{38}$, and $b_T(\mu)$ lies inside it for every
+$\mu\ge6.0445887$ (the program reports $6.044588655$ as the smallest such $\mu$), in particular for every row of Table~\ref{tab:b0}
+(Table~\ref{tab:b0log}, ``tail OK''). So the grid and the tail together cover every $b$.\par}
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{lrrr@{\qquad}lrrr}
+\toprule
+$\mu$ & $\log b_0$ & $\log_{10}b_0$ & $\log b_T$ & $\mu$ & $\log b_0$ & $\log_{10}b_0$ & $\log b_T$\\
+\midrule
+$6.3$ & $1072.2$ & $465.65$ & $5.578\cdot10^{31}$ & $6.0455$ & $1.7665\cdot10^{13}$ & $7.6718\cdot10^{12}$ & $1.563\cdot10^{34}$\\
+$6.2$ & $2713.8$ & $1178.6$ & $9.167\cdot10^{31}$ & $6.0450$ & $1.9331\cdot10^{14}$ & $8.3953\cdot10^{13}$ & $3.463\cdot10^{34}$\\
+$6.1$ & $16316$ & $7086.1$ & $2.571\cdot10^{32}$ & $6.0448$ & $1.427\cdot10^{15}$ & $6.1974\cdot10^{14}$ & $6.739\cdot10^{34}$\\
+$6.08$ & $40222$ & $17468$ & $4.023\cdot10^{32}$ & $6.0447$ & $9.7242\cdot10^{15}$ & $4.2232\cdot10^{15}$ & $1.279\cdot10^{35}$\\
+$6.06$ & $2.2475\cdot10^{5}$ & $97610$ & $9.244\cdot10^{32}$ & $6.04465$ & $5.76\cdot10^{16}$ & $2.5015\cdot10^{16}$ & $2.320\cdot10^{35}$\\
+$6.05$ & $1.4179\cdot10^{6}$ & $6.1577\cdot10^{5}$ & $2.633\cdot10^{33}$ & $6.04462$ & $4.2194\cdot10^{17}$ & $1.8325\cdot10^{17}$ & $4.538\cdot10^{35}$\\
+$6.0482$ & $3.4958\cdot10^{6}$ & $1.5182\cdot10^{6}$ & $3.945\cdot10^{33}$ & $6.0446$ & $1.0137\cdot10^{19}$ & $4.4024\cdot10^{18}$ & $1.250\cdot10^{36}$\\
+$6.048$ & $3.292\cdot10^{11}$ & $1.4297\cdot10^{11}$ & $4.176\cdot10^{33}$ & $6.044595$ & $6.7347\cdot10^{19}$ & $2.9249\cdot10^{19}$ & $2.228\cdot10^{36}$\\
+$6.047$ & $9.3991\cdot10^{11}$ & $4.082\cdot10^{11}$ & $5.908\cdot10^{33}$ & $6.04459$ & $3.6415\cdot10^{26}$ & $1.5815\cdot10^{26}$ & $1.021\cdot10^{37}$\\
+$6.046$ & $4.7294\cdot10^{12}$ & $2.0539\cdot10^{12}$ & $1.009\cdot10^{34}$ & & & & \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The $b_0$ lines of \src{assemble\_final2.log} (lines 44--63), as printed: $\log b_0$ and $\log_{10}b_0$ to five significant
+digits (rounded to nearest; Table~\ref{tab:b0} rounds them up), and $\log b_T=\mathrm{logCE}/(\mu-\kappa_T)$, the tail threshold of
+Section~\ref{ss:tail}; every row is marked ``tail OK''. The rows $\mu\ge6.0482$ concern $b$ below $q_K=10^{13\,245\,318.49}$, where
+Theorem~\ref{thm:1} already holds; they show what the linear forms alone give.}\label{tab:b0log}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}]
+Let $b\ge2$. (a) If $b<e^{2.82\cdot10^7}$ (in particular if $b\le6$), then $b<q_K$ and Section~\ref{ss:cf} gives $|\pi-a/b|>b^{-\mu}$ for
+every $\mu>3.42929$, in particular for $\mu=6.0482$. (b) If $b\ge e^{2.82\cdot10^7}$ and $\log b<2.8241\cdot10^{38}$, Lemma~E with the
+sequences of Section~\ref{sec:seq} gives $|\pi-a/b|\ge b^{-\mu_{\mathrm{eff}}(b)}$ with $\mu_{\mathrm{eff}}(b)\le6.048179$
+(Table~\ref{tab:sup}), hence $|\pi-a/b|>b^{-6.0482}$. (c) If $b\ge b_T(6.0482)$, where $\log b_T(6.0482)=3.945\cdot10^{33}$
+(Table~\ref{tab:b0log}), Section~\ref{ss:tail} gives $|\pi-a/b|>b^{-6.0482}$. The ranges (a)--(c) cover all $b\ge2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2}]
+For $b$ in the grid, Lemma~E gives $|\pi-a/b|>b^{-\mu}$ whenever $\mu_{\mathrm{eff}}(b)<\mu$, i.e.\ for $b\ge b_0(\mu)$; for
+$b\ge b_T(\mu)$ the tail bound applies, and $b_T(\mu)$ lies inside the grid for every row (Table~\ref{tab:b0log}). The values of
+$b_0(\mu)$ are those of Table~\ref{tab:b0}.
+\end{proof}
+
+\subsection{The floor}\label{ss:floor}
+As $n\to\infty$, up to the error terms of Section~\ref{ss:mult}(iii), $\ell^+_n/n\to r+C$ and $T_n/n\to-\log\rho-C$ with
+$C=4-\varpi=3.7060401\ldots$, so the exponent produced by the proof tends to
+\[
+1+\frac{r+C}{-\log\rho-C}=6.044588,
+\]
+with $r=10.5403551\ldots$ and $\rho=1458809/10^9$, the certified contour constant of \cite[Proposition~7.1]{K2H}. The node exponents
+approach this value from above (Table~\ref{tab:diag}: $6.044588$ at $n\approx10^{28}$).\footnote{An earlier draft of
+\src{EFFECTIVE.md} misprinted the floor as $6.044586$; the digits $6.0445859\ldots$ belong to the exact-rate value below.} Below the floor
+the method gives no $b_0$, and the exponent $\kappa_T=6.044588604$ of the uniform tail bound lies just above it; Table~\ref{tab:b0}
+therefore stops at $6.04459$. With the exact saddle value
+$s=6.5301361\ldots$ in place of $-\log\rho$ the limit would be $6.04458594\ldots$, the value of \cite[Remark~9.1]{K2H}; reaching it would
+require the sharper contour statement discussed there.
+
+\section{What limits the constants}\label{sec:limits}
+
+\emph{Fluctuations of the primes.} The exact multiplier fluctuates: $d_n=L_n/n-(4-\varpi)$ reaches $+0.04194$ ($n=1712$), $+0.01870$
+($14311$), $+0.00581$ ($117180$), $+0.00187$ ($1107624$) (\src{tools/explore\_D.py}, all admissible windows). The per-$n$ exponent moves
+by $\approx2.14\,d_n$, so the forms alone give exponents $\ge6.08$ near $b\approx10^{17\,000}$ (Table~\ref{tab:sup}: $6.089054$ for
+$b\ge e^{2.82\cdot10^4}$). The continued fraction covers this range completely; the exact table for $n\le10^7$ turned out to be
+unnecessary for Theorem~\ref{thm:1}.
+
+\emph{The edge of the prime table.} Above $n=1.08\cdot10^7$ (where the analytic part takes over from the continued fraction) the
+uniform exponent is set by the first $n$ at which the published estimates replace the exact prime table: $6.048179$ at $n=10^{11}+1$
+(Table~\ref{tab:sup}). There the bound $1.95\sqrt x$ of \cite{Bu18} enters, and B\"uthe's constants are the truth up to
+$10^{19}$ (``$1.95\sqrt x$ is tight'', \src{ROUND.md}). A table to $4\cdot10^{12}$ (about $75$ minutes of CPU time) would give $\approx6.0463$, a table to
+$4\cdot10^{13}$ $\approx6.0454$; neither was run (battery). In the analytic range ($K\approx c\,n^{1/3}$) the node exponent exceeds the floor $6.044588$
+by $3.6\cdot10^{-3}$ at $n=10^{11}$, $1.7\cdot10^{-3}$ at $10^{12}$, $7.8\cdot10^{-4}$ at $10^{13}$, $3.6\cdot10^{-4}$ at $10^{14}$,
+$7.9\cdot10^{-5}$ at $10^{16}$, $1.7\cdot10^{-5}$ at $10^{18}$, $5\cdot10^{-6}$ at $10^{20}$ and $2\cdot10^{-6}$ at $10^{22}$ (heuristically
+$\approx15\,n^{-1/3}$; \src{EFFECTIVE.md}~\S3.2(iii)).
+
+\emph{The floor.} Below $6.044588$ nothing can be gained with $\rho$; the gap to $6.04458594\ldots$ is the contour constant
+(Section~\ref{ss:floor}).
+
+\section{Reproduction, trust base, residual risks}\label{sec:repro}
+
+\subsection*{Reproduction} All commands are run from the round directory of the archive, which is not public
+(\src{EFFECTIVE.md}~\S7; in total about $15$ minutes of CPU time), the lane commands from the lane directories
+\src{agents/A\_sieve}, \src{agents/B\_recurrence} and \src{agents/C\_cf}. The copies in \src{mu\_pi/effective/} are verbatim; its
+\src{README.md} describes the path layout.
+{\footnotesize
+\begin{verbatim}
+python3 tools/explore_D.py 10000000  # 3 min; logD_10000000.npy (or tools/data/logD_10000000.npz)
+# lane A, in agents/A_sieve (50 s + 7 min; compile line from agents/A_sieve/LOG.md)
+clang -O3 -mcpu=apple-m1 -Wall -Wextra -o theta_blocks theta_blocks.c -lm
+./theta_blocks 400000000010 100000000000 1000 blocks_1e7_1e11.txt report_1e11.txt
+# lane B, in agents/B_recurrence (2 min; enclosures.py writes logc_lo_1e7.npy, logc_hi_1e7.npy)
+python3 find_certificate.py && python3 prove_recurrence.py && \
+   python3 enclosures.py && python3 alln_bounds.py
+# lane C, in agents/C_cf (4 min, 2.9 GB)
+python3 cf_check.py --prec 88000000 --mpfr
+# assembly (2 min; output tools/assemble_final2.log)
+python3 tools/assemble.py --logD tools/data/logD_10000000.npz \
+   --logc-lo agents/B_recurrence/logc_lo_1e7.npy \
+   --logc-hi agents/B_recurrence/logc_hi_1e7.npy \
+   --blocks agents/A_sieve/blocks_1e7_1e11.txt --Bcf 3.0498e7 --nmax-analytic 1e38
+python3 tools/test_lemmaE.py       # uses mu_pi/scripts/k2h.py; tools/test_lemmaE.log
+# Lean (all eight Effective modules, lanes D/F/G/H; Addendum)
+cd formal/RecMath && lake build RecMath
+\end{verbatim}}
+\noindent Recorded times: $156$\,s (\src{explore\_D.py}), $53.3$\,s and $389.4$\,s CPU (lane~A, tables to $4\cdot10^{10}$ and
+$4\cdot10^{11}$; the first is used only in the checks), $237.3$\,s (lane~C), $125$\,s (assembly). The usage of the lane-A program is
+\src{theta\_blocks X NHI K blocks\_out.txt [report\_out.txt]}.
+
+\subsection*{Trust base} (\src{EFFECTIVE.md}~\S6, with the Lean status of \S5.) Lemma~E and its exponent form (elementary; tested
+numerically; formalised in Lean). Published estimates:
+\cite[Theorem~2]{Bu18}, \cite[Theorem~2]{Bu16} with \cite[Corollary~3.3]{Jo22} and $T=3\cdot10^{12}$ \cite{PT21}, \cite[Table~14 and
+Corollary~2.1]{BKLNW}, quoted from the primaries. Computations: lane~A (C, exact integer sums, $28$ checks; premise: libm $\log$ within
+$1$\,ulp), lane~B (sympy and flint check of the certificate; arb), lane~C (Arb and MPFR enclosures, self-certifying list; Arb's
+\src{arb\_const\_pi} and GMP), and \src{tools/assemble.py} (numpy). The writer lane's audit of an earlier draft of \src{EFFECTIVE.md}
+(floor misprint, display roundings, the missing tail) is incorporated in its version of 21 October 2026, 14:05, used here.
+
+\subsection*{Residual risks}
+\begin{enumerate}
+\item[R1] \emph{Tail and junction.} The tail beyond the computed grid is covered by Section~\ref{ss:tail} (uniform bounds for every
+$n\ge10^{30}$ and the Lean theorem \src{exponent\_of\_exp\_bounds}). Not written out separately in the sources: that in the grid's
+application of Lemma~E no index beyond the grid enters $\nhat(b)$ (Lemma~E needs its hypotheses for all $n$; the uniform bounds of
+Section~\ref{ss:tail} are stated for the sequence with $K_T$ windows). The $b$ that the grid has to cover satisfy
+$\log b\le1.021\cdot10^{37}$ for every row of Table~\ref{tab:b0}, while the grid ends at $\log b=2.8241\cdot10^{38}$.
+\item[R2] \src{assemble.py} works in double precision, with relative effects up to $10^{-13}$ in the rates (\src{EFFECTIVE.md}~\S6,
+stated there for the grid to $10^{32}$; the grid now runs to $10^{38}$); the printed thresholds have five significant digits
+(Table~\ref{tab:b0} rounds them up). The final run prints a numpy warning for an int64 overflow in the window-count routine
+(\src{assemble.py}, line 121) at the nodes with $n>9.2\cdot10^{37}$, where $n/10^{19}$ exceeds the int64 range: on the arm64 machine of
+the run the cast saturates, which gives the correct count, but this behaviour is platform-dependent. These nodes lie above every tail
+threshold of Table~\ref{tab:b0log}.
+\item[R3] The node bookkeeping of \src{assemble.py} is the one place where an error of the orchestrator would not be caught by a lane;
+it was checked against the direct definition on the small-$n$ forms (\src{test\_lemmaE.py}).
+\item[R4] The exact $L_n$ for $n\le10^7$ come from one numpy program (four values independently confirmed) and enter only the
+previous-node term at $n=10^7+1$.
+\end{enumerate}
+
+\subsection*{Lean} (\src{EFFECTIVE.md}~\S5; \src{D\_lean/RESULT.md}.) Lane~D proved Lemma~E in Lean~4 with Mathlib, in the new file
+\src{formal/RecMath/RecMath/PiMeasure/Effective/HataEffective.lean} ($482$ lines; \src{lemmaE}, the more general \src{lemmaE\_core} with
+all hypotheses only from $N_1$ on, and the one-index \src{dichotomy}), together with an exponent form with explicit constants
+(\src{measure\_of\_exp\_bounds}, \src{exponent\_of\_exp\_bounds}, \src{exponentLE\_of\_exp\_bounds}); no \texttt{sorry}, and
+\texttt{\#print axioms} gives \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. The tail of Section~\ref{ss:tail} uses
+\src{exponent\_of\_exp\_bounds}: for $\mu>\kappa$ and $b\ge\lceil\exp(\mathrm{logCE}/(\mu-\kappa))\rceil+1$, $b^{-\mu}<|\theta-a/b|$.
+The file is not yet imported by \src{RecMath.lean}, and the explicit bounds of the K2H forms are not formalised: the Lean theorems are
+applied to them outside Lean (Sections~\ref{sec:lemmaE} and~\ref{ss:tail}). Not formalised (plan of \src{EFFECTIVE.md}~\S5): the analytic range (Section~\ref{ss:mult}(iii)) as a theorem
+with the three published estimates as named hypotheses (they are not in Mathlib); the finite tables (prime table, continued fraction)
+as stated computational inputs with the programs as evidence; the recurrence certificate (a polynomial identity, checkable by
+normalisation after clearing denominators) and Theorem~C.
+
+\appendix
+\section{Where the numbers come from}\label{app:sources}
+Paths are relative to \src{mu\_pi/effective/} (``archive'': relative to the round directory of Section~\ref{sec:repro}); ``log'' is
+\src{tools/assemble\_final2.log}. Line numbers of \src{EFFECTIVE.md} refer to its version of 21 October 2026, 14:05 (173 lines).
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}}
+\toprule
+numbers & source\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Theorems 1, 2; history; ``what is used''; the three ineffective places & \src{EFFECTIVE.md} \S0--\S1 (lines 9--47); \src{ROUND.md} lines 11--19 (archive)\\
+Table~\ref{tab:b0} & \src{EFFECTIVE.md} lines 16--26; log, lines 52--63\\
+Table~\ref{tab:b0log}; tail: $N_T$, $K_T$, rel, $s_\pm$, $\kappa_T$, logCE, grid end, $6.044588655$, $6.0445887$ & log, lines 40--63; \src{EFFECTIVE.md} \S3.4 (lines 118--125), lines 30--32; \src{tools/assemble.py} lines 258--296\\
+Table~\ref{tab:diag}; $17\,138\,050$ and $6\,217\,012$ nodes; $125$\,s; $K=464,1000,10000,464158$ & log, lines 3--22, 64; \src{tools/assemble.py} lines 152--181\\
+Table~\ref{tab:sup} & log, lines 23--38 (the same values: \src{tools/assemble\_final.log}, lines 21--36)\\
+Lemma~E, the step formulas, $1+\sigma^+/(\tau-(\sigma^+-\sigma^-))$ & \src{EFFECTIVE.md} \S2 (lines 49--69)\\
+$7\,998$ denominators, $0$ failures, $T_n$ check & \src{tools/test\_lemmaE.log}, \src{tools/test\_lemmaE.py}\\
+$c_0,\dots,c_3$; $P_i$, $A$, $B_{12}$, $B_{11}$; signs; characteristic polynomial & \src{B\_recurrence/RESULT.md} \S1 (lines 8--37)\\
+certificate ($12$, $11$, $42$, $14$, $116$ bits, DELTA $1$; $49\times43$; $0.2$\,s; $n=0..40$) & \src{B\_recurrence/RESULT.md} \S2--\S3; \src{prove\_recurrence.out}\\
+$r$ and its ball & \src{EFFECTIVE.md} lines 81--82; \src{B\_recurrence/RESULT.md} line 86\\
+Theorem~C, its proof, $K_{\mathrm{lo}}(300)$, $K_{\mathrm{hi}}(300)$; Theorem~B constants & \src{B\_recurrence/alln\_bounds.out} lines 25--38; \src{RESULT.md} \S7; \src{EFFECTIVE.md} lines 81--87\\
+$\gamma^\pm_n$, $r'=10.54035511170$, $x=0.391269243$, $[r_{\mathrm{lo}},r_{\mathrm{hi}}]$, $\delta_C$ & \src{EFFECTIVE.md} lines 88--89; \src{tools/assemble.py} lines 37, 59, 278\\
+range (i): $156$\,s; $d_n$ values & \src{tools/explore\_D\_1e7.log}; \src{EFFECTIVE.md} \S4\\
+range (ii): blocks, arithmetic, margins, widths, CPU times, 28 checks & \src{A\_sieve/CHECKS.md}; \src{A\_sieve/theta\_blocks.c} lines 1--28; lane~A \src{LOG.md} (archive)\\
+range (iii): $U$, $V$, the estimates, nine candidates, grid to $10^{38}$; per-decade losses & \src{EFFECTIVE.md} \S3.2(iii) (lines 102--116); \src{tools/assemble.py} lines 95--162\\
+B\"uthe 2018 Thm 2 / B\"uthe 2016 Thm 2 & \src{lit/1511.02032.txt} lines 75--81 / \src{lit/buthe2016.txt} lines 762--779\\
+Johnston Prop.~3.1, Thm.~3.2, Cor.~3.3 & \src{lit/johnston2021.txt} lines 165--192, 197--216, 534\\
+Broadbent et al.\ Table 14, Cor.~2.1 & \src{lit/broadbent2020.txt} lines 1716--1737, 202--208\\
+continued fraction: $P$, $K$, bits, $\log q_K$, quotients $20/32$, ratios, $b\le6$, $e_1,\dots,e_4$, $k^*$, $237.3$\,s & \src{C\_cf/run\_P88000000.out}; \src{C\_cf/CF.md} \S0--\S4\\
+floor $6.044588$; $6.0445859\ldots$, $6.04458594\ldots$ & \src{EFFECTIVE.md} lines 28--29; \src{ROUND.md} line 17 (archive); log line 22; \cite[Remark~9.1]{K2H}\\
+$\approx2.14\,d_n$, $\approx6.0463$, $\approx6.0454$, $75$ minutes, $1.08\cdot10^7$ & \src{EFFECTIVE.md} \S3.3, \S4\\
+reproduction, trust base, risks R2--R4, audit note & \src{EFFECTIVE.md} \S6--\S7 (lines 155--173); lane~A \src{LOG.md} lines 35, 101--102 (archive)\\
+R2: int64 warning, $9.2\cdot10^{37}$ & log, lines 1--2; \src{tools/assemble.py} lines 117--122 ($n/10^{19}>2^{63}$)\\
+Lean status, declaration names, $482$ lines & \src{D\_lean/RESULT.md}; \src{EFFECTIVE.md} \S5 (lines 141--153)\\
+\end{longtable}}
+
+\section*{Addendum (21 October 2026, evening): formalisation status}
+After this note was written, three further Lean lanes formalised the rest of the argument, in the same setting (Lean~4.30.0, Mathlib
+\texttt{v4.30.0}; files in \src{formal/RecMath/RecMath/PiMeasure/Effective/}, copied to \src{lean/MuPi/Effective/} of the bundle; no
+\texttt{sorry}; \texttt{\#print axioms} returns \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The four published
+estimates are stated as hypotheses: \src{HypB1} (B\"uthe 2018, (1.5)), \src{HypB2} ((1.6) at integer arguments; as a statement for real
+$x$ it fails on $(1426.47,1427)$), \src{HypB4} (Broadbent et al.\ 2021, Cor.~2.1), \src{HypB5} (their Table~14, row $\log X_0=19\log10$).
+\begin{itemize}
+\item \src{Recurrence.lean}, \src{GrowthLower.lean} (lane~F): the recurrence \src{cPS\_rec} for every $n$ (the certificate, cleared of
+denominators, is checked by kernel evaluation of integer coefficient lists; power-series step with Mathlib's derivative) and
+\src{cPS\_lower}: $\log c_n\ge n\log\Lambda_{\mathrm{lo}}-\frac12\log n-3$ for $n\ge3$ with
+$\Lambda_{\mathrm{lo}}=41573624476644955/2^{40}<\lambda_3<\Lambda_{\mathrm{lo}}+2^{-40}$; \src{cPS\_upper}: $c_n\le\Lambda_{\mathrm{hi}}^n$
+(in \src{MainClosed.lean}). No hypotheses.
+\item \src{MultBounds.lean}, \src{VarpiBounds.lean} (lane~G): $V(n)\le\log D_n^{(K)}\le U(n)$ for $K\ge1$ and $n\ge1423K$, with the
+uniform error terms $1.95\sqrt y+1.9667\cdot10^{-8}y$ (downwards) and $1.93378\cdot10^{-8}y$ (upwards) at every endpoint and $10^{-7}x$
+for $\psi$ beyond $10^{19}$ --- slightly weaker than Section~\ref{ss:mult}, which uses the finer rows of Table~14 and B\"uthe 2016/Johnston.
+\item \src{Main.lean}, \src{HataEffectiveSharp.lean}, \src{MainClosed.lean} (lane~H): the assembly for general $(K,n_1)$
+(\src{pi\_effective}); the closed form \src{pi\_effective\_closed} ($K=2^{19}$, $n_1=10^{30}$): for every $\mu>6.04459707$, every
+$b\ge\lceil\exp(1.4246398\cdot10^{31}/(\mu-6.04459707))\rceil+1$ and every $a$, $|\pi-a/b|>b^{-\mu}$ --- Theorem~2 with these constants
+($8.5\cdot10^{-6}$ above the floor, the price of the uniform error terms); the chain \src{pi\_effective\_range\_r7}, \dots, \src{\_r11},
+\src{\_r30} (sharpened form): $|\pi-a/b|>b^{-\mu}$ for $b\ge10^{12\,268\,013}$ with $\mu=6.1320388$, for $b\ge10^{122\,680\,113}$ with
+$6.0812937$, $b\ge10^{1\,226\,801\,122}$: $6.0611565$, $b\ge10^{12\,268\,011\,209}$: $6.0521393$, $b\ge10^{122\,680\,112\,078}$:
+$6.0480524$ (hence Theorem~1 for these $b$, \src{pi\_effective\_6\_0482\_from}), $b\ge10^{1.2269\cdot10^{30}}$: $6.04459708$; and
+\src{pi\_measure\_6\_0481}: $|\pi-a/b|\ge e^{-1.424733\cdot10^{12}}\,b^{-6.0481}$ for every $b\ge1$.
+\end{itemize}
+
+\emph{22 October (phase 4): the uniform exponent improved to $6.0455$.} With the same prime table, finer block tables (widths $10^{-6}$ to
+$3\cdot10^{-6}$, up to $10^4$ windows, $8\,059\,058$ blocks up to $n=10^{14}$, the range $10^{11}<n\le10^{14}$ in a hybrid mode that takes from the
+table every window whose endpoints are at most $4\cdot10^{11}$ and bounds the few others by B\"uthe's estimates), the continued fraction extended
+to $75\,928\,239$ certified partial quotients ($q_K=10^{39\,133\,898.5}$, hand-over at $n^*=31\,907\,390$) and five new Lean ladder instances
+($n_1=10^{12},\dots,10^{16}$; the anchor $6.04493479$ for $b\ge10^{122\,680\,112\,076\,457}$), the ball-arithmetic assembly certifies
+$\sup\mu_{\mathrm{eff}}(b)\le6.045435237\pm10^{-10}$ for $q_K\le b<10^{122\,680\,112\,076\,457}$, attained at $n=42\,140\,967$ (the multiplier's
+own fluctuation just above $n^*$). Hence $|\pi-a/b|>b^{-6.0455}$ for all $b\ge2$ (Lean: \src{pi\_effective\_6\_0455\_from} beyond the anchor),
+and $b_0(6.045)\le10^{1.3636\cdot10^{11}}$; the rows $\mu\le6.0448$ of the table of Theorem~2 are unchanged. Details, checks and the trust base:
+\src{EFFECTIVE.md}~\S9, programs and logs in \src{tools/blocks2/}, \src{tools/cf\_ext/}, \src{tools/lean\_ladder/}, \src{tools/verify/}. The
+tables and numbers of the body of this note are those of the first version ($6.0482$) and are kept as its record.
+
+\emph{Later the same evening of 21 October (phase 3): the assembly repeated independently.} The bookkeeping of \src{tools/assemble.py} was repeated by an
+independent program, \src{tools/verify\_assembly.py}, written from Lemma~E without reuse of the code, in ball arithmetic (python-flint/Arb,
+$256$ bits; every comparison certified for all members of the balls; logs \src{tools/verify/verify\_e1.log}, \src{verify\_table.log}). It uses
+the sequences from $n=10^7$ on, exact monotone envelopes, the Lean-proved bounds for $c_n$, the monotone envelope $\sup_{y'\le y}E(y')$ of the
+published error terms, and the certificate $\hat n(b)=n\Rightarrow\log2b\ge\min(-e_{n-1},g_n)$. Result: for $q_K\le b<10^{122\,680\,112\,078}$,
+$\sup\mu_{\mathrm{eff}}(b)\le6.048178983\pm6\cdot10^{-11}$, attained at $n=10^{11}+1$ --- Theorem~1 confirmed (the Lean theorem covers larger $b$,
+the continued fraction smaller $b$); $\kappa_T=6.04458858\pm3\cdot10^{-9}$ and $\Lambda_T=1.4246395\cdot10^{31}$ confirmed; the table of
+Theorem~2 confirmed row by row, with two changes: $6.0446\to10^{4.0137\cdot10^{18}}$ (the per-$n$ certificate is sharper) and
+$6.04459\to10^{1.6254\cdot10^{26}}$, because the node bound of \src{assemble.py} is not monotone in $n$ where Broadbent's row $\log X_0=60$
+replaces row $50$ (nodes with $n>7\cdot10^{25}$; its value $1.5816\cdot10^{26}$ for that row is therefore withdrawn). A second gap of
+\src{assemble.py} (the $99$ values $10^7<n<10^7+100$ carry no node) only concerns $b<q_K$. The tables above are updated accordingly.
+Not machine-checked: the prime table and the block bounds (Section~\ref{ss:mult}), the continued fraction (Section~\ref{ss:cf}) and the
+range-by-range assembly (Section~\ref{sec:assembly}); hence Theorem~1 for $b<10^{122\,680\,112\,078}$, the admissible $b_0$ values of
+Table~1 and the floor $6.0445887$ of Section~\ref{ss:tail}. The forms alone give nothing useful for small $b$ (even at $b=2$ the first
+usable index is $\hat n\approx7$ and the exponent is above $100$); the continued fraction is what covers the small $b$, and it is not
+formalised. The journal paper (Section~10 and Appendix~B of \src{journal.tex}) states Theorem~E2 with the machine-checked constants.
+Reports and generator scripts: \src{D\_lean/}, \src{F\_lean\_growth/}, \src{G\_lean\_mult/}, \src{H\_lean\_main/}.
+
+\begin{thebibliography}{99}
+\bibitem{K2H} M. Moor, \emph{A family of integrals for $\pi$ with the symmetry $z\mapsto2/z$, and the bound $\mu(\pi)\le6.0446$},
+version~4, 6 October 2026 (\src{mu\_pi/paper/K2H\_paper\_v4.pdf}). Lean project:
+\url{https://github.com/mi92/mu-pi-pub}.
+\bibitem{Bai} Y. Bai, \emph{The irrationality measure of $\pi$ is at most $7.101862832357$}, preprint, arXiv:2609.11276 (2026).
+\bibitem{BKLNW} S. Broadbent, H. Kadiri, A. Lumley, N. Ng and K. Wilk, \emph{Sharper bounds for the Chebyshev function $\theta(x)$},
+Math. Comp. \textbf{90} (2021), no.~331, 2281--2315; arXiv:2002.11068.
+\bibitem{Bu16} J. B\"uthe, \emph{Estimating $\pi(x)$ and related functions under partial RH assumptions}, Math. Comp. \textbf{85}
+(2016), no.~301, 2483--2498; arXiv:1410.7015.
+\bibitem{Bu18} J. B\"uthe, \emph{An analytic method for bounding $\psi(x)$}, Math. Comp. \textbf{87} (2018), no.~312, 1991--2009;
+arXiv:1511.02032.
+\bibitem{Du10} P. Dusart, \emph{Estimates of some functions over primes without R.H.}, arXiv:1002.0442 (2010) (tables used in the checks of
+lane~A).
+\bibitem{HataJNT} M. Hata, \emph{A lower bound for rational approximations to $\pi$}, J. Number Theory \textbf{43} (1993), no.~1, 51--67.
+\bibitem{Hata} M. Hata, \emph{Rational approximations to $\pi$ and some other numbers}, Acta Arith. \textbf{63} (1993), no.~4, 335--349.
+\bibitem{HW} G. H. Hardy and E. M. Wright, \emph{An Introduction to the Theory of Numbers}, Chapter~X.
+\bibitem{Jo22} D. R. Johnston, \emph{Improving bounds on prime counting functions by partial verification of the Riemann hypothesis},
+Ramanujan J. \textbf{59} (2022), 1307--1321; arXiv:2109.02249.
+\bibitem{Khinchin} A. Ya. Khinchin, \emph{Continued Fractions}, Chicago, 1964, Chapter~I.
+\bibitem{PT21} D. Platt and T. Trudgian, \emph{The Riemann hypothesis is true up to $3\cdot10^{12}$}, Bull. Lond. Math. Soc. \textbf{53}
+(2021), no.~3, 792--797.
+\bibitem{Sal08} V. Kh. Salikhov, \emph{On the irrationality measure of $\pi$}, Russian Math. Surveys \textbf{63} (2008), no.~3, 570--572.
+\bibitem{ZZ} D. Zeilberger and W. Zudilin, \emph{The irrationality measure of $\pi$ is at most $7.103205334137\ldots$}, Mosc. J. Comb.
+Number Theory \textbf{9} (2020), no.~4, 407--419; arXiv:1912.06345.
+\end{thebibliography}
+
+\noindent{\footnotesize Also in \src{lit/}, not used: D. R. Johnston and A. Yang, arXiv:2204.01980 (an all-$x$ bound, not needed in the
+end); A. Fiori, H. Kadiri and J. Swidinsky, arXiv:2206.12557.}
+
+\end{document}

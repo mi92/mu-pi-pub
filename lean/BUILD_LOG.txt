@@ -16,3 +16,31 @@ fun θ μ => ∃ b₀, ∀ (b : ℕ), b₀ ≤ b → ∀ (a : ℤ), ↑b ^ (-μ)
 # source lines
     6238 total
 # forbidden tokens (sorry / axiom / native_decide): 0
+
+# 2026-10-21 — Effective modules added (tools/add_effective_lean.py); standalone build:
+
+✔ [8500/8501] Built MuPi (17s)
+Build completed successfully (8501 jobs).
+
+# 2026-10-21 (final) — all eight Effective modules (HataEffective, HataEffectiveSharp, Recurrence, GrowthLower,
+# MultBounds, VarpiBounds, Main, MainClosed); standalone build after `python3 tools/add_effective_lean.py`
+# ("copied 8 Effective modules; MuPi.lean has 28 imports"):
+
+$ lake build
+Build completed successfully (8504 jobs).      # 71 s user, 1:01 wall, Mathlib cached
+
+# Axioms (checked in the working repository on the same sources, `lake build RecMath`, 8523 jobs): every theorem of the
+# Effective modules depends on [propext, Classical.choice, Quot.sound]; no sorry.
+
+# 2026-10-22 00:25 (A-R680 phase 4): MainClosed.lean regenerated with the ladder instances r12..r16 and pi_effective_6_0455_from
+# (effective/tools/lean_ladder/gen_mainclosed2.py; MainClosed.lean 1585 lines [corrected 2026-11-27: this note said 1589], Effective/ 5274 lines in all).
+#   working repository: lake build RecMath.PiMeasure.Effective.MainClosed -> Build completed successfully (8499 jobs);
+#   57 #print axioms, all [propext, Classical.choice, Quot.sound]; grep -c sorry = 0.
+#   this bundle, standalone: cd lean && lake build -> "Built MuPi (9.9s) ... Build completed successfully (8504 jobs)" (36 s wall, Mathlib cached).
+# 2026-11-24 10:28: comments only. In the module comments of Effective/HataEffective.lean (line 7) and Effective/Recurrence.lean
+# (line 8) two file names are now given by their paths in the repository, `effective/EFFECTIVE.md` and
+# `effective/tools/recurrence_c_n.txt`; before, they carried the name of the round's directory. No declaration changed
+# (the diff of lean/ is these two lines).
+#   this bundle, standalone: cd lean && lake build -> "Build completed successfully (8504 jobs)" (124 s wall, Mathlib cached);
+#   lake env lean Check.lean -> pi_irrationality_exponent, pi_not_liouvilleWith, theoremA: [propext, Classical.choice, Quot.sound];
+#   grep -c sorry = 0.

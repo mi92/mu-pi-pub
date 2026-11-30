@@ -1,0 +1,64 @@
+tools/assemble.py:121: RuntimeWarning: invalid value encountered in cast
+  lo = np.clip(np.ceil(x - 1e-9), 0, None).astype(np.int64); hi = np.clip(np.ceil(x + 1e-9), 0, None).astype(np.int64)
+analytic nodes: 6217012; K at n0,1e8,1e10,1e12,1e15,1e20: 464, 1000, 10000, 464158
+nodes: 17138050 (exact to 10000000, blocks to 100000000000, analytic to 1.0e+38); rigorous=True; 120s
+  n~1e+03: Lp/n-(4-varpi) = -5.988e-03, (Lp-Lm)/n = 0.00e+00, mu_node = 6.066991
+  n~1e+04: Lp/n-(4-varpi) = +1.016e-03, (Lp-Lm)/n = 0.00e+00, mu_node = 6.050174
+  n~1e+05: Lp/n-(4-varpi) = -7.723e-04, (Lp-Lm)/n = 0.00e+00, mu_node = 6.043325
+  n~1e+06: Lp/n-(4-varpi) = +1.045e-04, (Lp-Lm)/n = 0.00e+00, mu_node = 6.044895
+  n~1e+07: Lp/n-(4-varpi) = +3.665e-04, (Lp-Lm)/n = 0.00e+00, mu_node = 6.046346
+  n~1e+08: Lp/n-(4-varpi) = +3.263e-04, (Lp-Lm)/n = 3.55e-04, mu_node = 6.045970
+  n~1e+09: Lp/n-(4-varpi) = +3.180e-04, (Lp-Lm)/n = 3.45e-04, mu_node = 6.045950
+  n~1e+10: Lp/n-(4-varpi) = +3.274e-04, (Lp-Lm)/n = 3.46e-04, mu_node = 6.045972
+  n~1e+11: Lp/n-(4-varpi) = +8.082e-04, (Lp-Lm)/n = 1.04e-03, mu_node = 6.048179
+  n~1e+12: Lp/n-(4-varpi) = +3.767e-04, (Lp-Lm)/n = 4.86e-04, mu_node = 6.046264
+  n~1e+13: Lp/n-(4-varpi) = +1.753e-04, (Lp-Lm)/n = 2.27e-04, mu_node = 6.045369
+  n~1e+14: Lp/n-(4-varpi) = +8.154e-05, (Lp-Lm)/n = 1.06e-04, mu_node = 6.044951
+  n~1e+16: Lp/n-(4-varpi) = +1.760e-05, (Lp-Lm)/n = 2.28e-05, mu_node = 6.044667
+  n~1e+18: Lp/n-(4-varpi) = +3.797e-06, (Lp-Lm)/n = 4.93e-06, mu_node = 6.044605
+  n~1e+20: Lp/n-(4-varpi) = +1.023e-06, (Lp-Lm)/n = 1.45e-06, mu_node = 6.044593
+  n~1e+22: Lp/n-(4-varpi) = +4.349e-07, (Lp-Lm)/n = 7.44e-07, mu_node = 6.044590
+  n~1e+25: Lp/n-(4-varpi) = +3.569e-07, (Lp-Lm)/n = 6.87e-07, mu_node = 6.044590
+  n~1e+28: Lp/n-(4-varpi) = +5.606e-08, (Lp-Lm)/n = 8.54e-08, mu_node = 6.044588
+sup over b >= B of mu_eff(b)  [upper bound]:
+  B = e^3.05e+07 (10^1.32e+07): 6.048179   at node n = 100000000001, log b = 2.822e+11
+  B = e^2.82e+04 (10^1.22e+04): 6.089054   at node n = 14306, log b = 4.01e+04
+  B = e^2.82e+05 (10^1.22e+05): 6.057444   at node n = 117183, log b = 3.302e+05
+  B = e^2.82e+07 (10^1.22e+07): 6.048179   at node n = 100000000001, log b = 2.822e+11
+  B = e^2.82e+08 (10^1.22e+08): 6.048179   at node n = 100000000001, log b = 2.822e+11
+  B = e^2.82e+09 (10^1.22e+09): 6.048179   at node n = 100000000001, log b = 2.822e+11
+  B = e^2.82e+10 (10^1.22e+10): 6.048179   at node n = 100000000001, log b = 2.822e+11
+  B = e^2.82e+11 (10^1.22e+11): 6.048179   at node n = 100000000001, log b = 2.822e+11
+  B = e^2.82e+12 (10^1.22e+12): 6.046264   at node n = 998854056938, log b = 2.82e+12
+  B = e^2.82e+14 (10^1.22e+14): 6.044951   at node n = 99861115459776, log b = 2.82e+14
+  B = e^2.82e+16 (10^1.22e+16): 6.044667   at node n = 9985680039596938, log b = 2.82e+16
+  B = e^2.82e+18 (10^1.22e+18): 6.044605   at node n = 998544825783150976, log b = 2.82e+18
+  B = e^2.82e+20 (10^1.22e+20): 6.044593   at node n = 99854161867742199808, log b = 2.82e+20
+  B = e^2.82e+25 (10^1.22e+25): 6.044590   at node n = 99998091178279300761649152, log b = 2.824e+26
+  B = e^2.82e+28 (10^1.22e+28): 6.044588   at node n = 9991480670670931650712436736, log b = 2.822e+28
+
+tail (n >= N_T = 1e+30, K_T = 10000000): rel_dn = 1.134e-09, rel_up = 1.120e-09, s_plus - (4-varpi) = +9.378e-08, s_minus - (4-varpi) = -6.716e-08
+  kappa_T = 6.044588604, logCE_T = 1.4246e+31; grid covers log b < 2.8241e+38
+  mu -> log b_T(mu) = logCE/(mu - kappa) (Lean corollary threshold); tail covered iff log b_T <= grid end:
+  smallest mu with the tail covered: 6.044588655
+b0(mu) = 1 + max{b : mu_eff(b) >= mu}  [upper bound for b0; valid for all b when mu >= smallest covered mu]:
+  mu = 6.300000: log b0 = 1072.2   (b0 = 10^465.65);  log b_T = 5.578e+31  tail OK
+  mu = 6.200000: log b0 = 2713.8   (b0 = 10^1178.6);  log b_T = 9.167e+31  tail OK
+  mu = 6.100000: log b0 = 16316   (b0 = 10^7086.1);  log b_T = 2.571e+32  tail OK
+  mu = 6.080000: log b0 = 40222   (b0 = 10^17468);  log b_T = 4.023e+32  tail OK
+  mu = 6.060000: log b0 = 2.2475e+05   (b0 = 10^97610);  log b_T = 9.244e+32  tail OK
+  mu = 6.050000: log b0 = 1.4179e+06   (b0 = 10^6.1577e+05);  log b_T = 2.633e+33  tail OK
+  mu = 6.048200: log b0 = 3.4958e+06   (b0 = 10^1.5182e+06);  log b_T = 3.945e+33  tail OK
+  mu = 6.048000: log b0 = 3.292e+11   (b0 = 10^1.4297e+11);  log b_T = 4.176e+33  tail OK
+  mu = 6.047000: log b0 = 9.3991e+11   (b0 = 10^4.082e+11);  log b_T = 5.908e+33  tail OK
+  mu = 6.046000: log b0 = 4.7294e+12   (b0 = 10^2.0539e+12);  log b_T = 1.009e+34  tail OK
+  mu = 6.045500: log b0 = 1.7665e+13   (b0 = 10^7.6718e+12);  log b_T = 1.563e+34  tail OK
+  mu = 6.045000: log b0 = 1.9331e+14   (b0 = 10^8.3953e+13);  log b_T = 3.463e+34  tail OK
+  mu = 6.044800: log b0 = 1.427e+15   (b0 = 10^6.1974e+14);  log b_T = 6.739e+34  tail OK
+  mu = 6.044700: log b0 = 9.7242e+15   (b0 = 10^4.2232e+15);  log b_T = 1.279e+35  tail OK
+  mu = 6.044650: log b0 = 5.76e+16   (b0 = 10^2.5015e+16);  log b_T = 2.320e+35  tail OK
+  mu = 6.044620: log b0 = 4.2194e+17   (b0 = 10^1.8325e+17);  log b_T = 4.538e+35  tail OK
+  mu = 6.044600: log b0 = 1.0137e+19   (b0 = 10^4.4024e+18);  log b_T = 1.250e+36  tail OK
+  mu = 6.044595: log b0 = 6.7347e+19   (b0 = 10^2.9249e+19);  log b_T = 2.228e+36  tail OK
+  mu = 6.044590: log b0 = 3.6415e+26   (b0 = 10^1.5815e+26);  log b_T = 1.021e+37  tail OK
+done 125s; rigorous=True
