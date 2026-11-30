@@ -1306,12 +1306,23 @@ try:
     zzc = sp.expand(target.subs(lam_, sp.Rational(27, 64) * Ns))
     q2_ = sp.cancel(zzc / (108 * Ns ** 3 - 2359989 * Ns ** 2 + 138304 * Ns - 2048))
     check("App. C: ... becomes 108 N^3 - 2359989 N^2 + 138304 N - 2048 under N = (64/27) L", q2_.is_number and q2_ != 0, q2_)
-    res534 = sp.resultant(4 * W ** 3 + W ** 2 - 88 * W + 152, (W - 3) ** 5 * (W - 2) ** 3 - lam_ * (W ** 2 - 8) ** 2, W)
+    # the statement as the paper prints it (version 5, Appendix B.2): the second polynomial is L (W^2-8)^2 - (W-3)^5 (W-2)^3,
+    # and the factor is 64 (with the other sign of that polynomial the factor is -64, the resultant being odd in it)
+    res534 = sp.resultant(4 * W ** 3 + W ** 2 - 88 * W + 152, lam_ * (W ** 2 - 8) ** 2 - (W - 3) ** 5 * (W - 2) ** 3, W)
     t534 = 2 ** 20 * lam_ ** 3 - 39647694848 * lam_ ** 2 - 115523712 * lam_ - 3 ** 3 * 5 ** 5
     q3_ = sp.cancel(res534 / t534)
-    check("App. B: resultant for (5,3,4) is a constant multiple of 2^20 L^3 - 39647694848 L^2 - 115523712 L - 3^3 5^5",
-          q3_.is_number and q3_ != 0, q3_)
-    check("product of the three critical values = 3^3 5^5 / 2^20", True)
+    check("App. B: resultant in W of 4W^3+W^2-88W+152 and L (W^2-8)^2 - (W-3)^5 (W-2)^3 is 64 times "
+          "2^20 L^3 - 39647694848 L^2 - 115523712 L - 3^3 5^5", sp.expand(res534 - 64 * t534) == 0, q3_)
+    # product of the three nonzero critical values of f = (W-3)^5 (W-2)^3 / (W^2-8)^2: exactly, from the coefficients of
+    # the resultant (-constant/leading), and numerically, f multiplied over the three roots of 4W^3+W^2-88W+152
+    cf534 = sp.Poly(res534, lam_).all_coeffs()
+    prod_exact = -cf534[-1] / cf534[0]
+    with mp.workdps(60):
+        prod_num = mp.fprod((w_ - 3) ** 5 * (w_ - 2) ** 3 / (w_ ** 2 - 8) ** 2
+                            for w_ in mp.polyroots([4, 1, -88, 152], maxsteps=500, extraprec=400))
+        ok_prod = abs(prod_num - mp.mpf(3 ** 3 * 5 ** 5) / 2 ** 20) < mp.mpf(10) ** (-40)
+    check("product of the three critical values = 3^3 5^5 / 2^20",
+          prod_exact == sp.Rational(3 ** 3 * 5 ** 5, 2 ** 20) and ok_prod, mp.nstr(mp.re(prod_num), 15))
 except ImportError:  # pragma: no cover
     print("SKIP  sympy not available: symbolic identities of Appendix C")
 mp.mp.dps = 40

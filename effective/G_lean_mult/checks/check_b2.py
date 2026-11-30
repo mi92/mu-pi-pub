@@ -26,3 +26,9 @@ mpmath.mp.dps = 40
 t = mpmath.fsum(mpmath.log(int(p)) for p in primes[primes <= 1426])
 print("m=1426: 1426 - theta =", mpmath.nstr(1426 - t, 15), " 1.95 sqrt(1426) =", mpmath.nstr(1.95*mpmath.sqrt(1426), 15))
 print("x->1427-: 1427 - theta(1426) =", mpmath.nstr(1427 - t, 15), " 1.95 sqrt(1427) =", mpmath.nstr(mpmath.mpf('1.95')*mpmath.sqrt(1427), 15))
+# the integer below the threshold (added 2026-11-30): 1423 is prime, and at m = 1422 the inequality fails,
+# so 1423 is exactly the threshold for integers
+t22 = mpmath.fsum(mpmath.log(int(p)) for p in primes[primes <= 1422])
+b22 = mpmath.mpf('1.95')*mpmath.sqrt(1422)
+print("m=1422: 1422 - theta =", mpmath.nstr(1422 - t22, 15), " 1.95 sqrt(1422) =", mpmath.nstr(b22, 15),
+      " ratio", mpmath.nstr((1422 - t22)/mpmath.sqrt(1422), 10), " inequality fails at m = 1422:", bool(1422 - t22 > b22))

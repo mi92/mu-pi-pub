@@ -236,7 +236,7 @@ P_0(n)c_n+P_1(n)c_{n+1}+P_2(n)c_{n+2}+P_3(n)c_{n+3}=0
 P_0&=-15(n+1)(n+2)(3n+1)(3n+2)(5n+1)(5n+2)(5n+3)(5n+4)\,A(n),\\
 P_1&=-12(n+2)(4n+1)(4n+3)\,B_{12}(n),\\
 P_2&=-16(4n+1)(4n+3)(4n+5)(4n+7)\,B_{11}(n),\\
-P_3&=128(n+3)(2n+5)(4n+1)(4n+3)(4n+5)(4n+7)(4n+9)(4n+11)\,A(n+1),
+P_3&=128(n+3)(2n+5)(4n+1)(4n+3)(4n+5)(4n+7)(4n+9)(4n+11)\,A(n-1),
 \end{align*}
 {\footnotesize
 \begin{align*}
@@ -253,7 +253,7 @@ B_{11}(n)&=95406977444181171n^{11}+1684148527871540056n^{10}+1316167256439363833
 &\quad+115741210222125661608n^{2}+26650883189995870752n+2659016943400299840.
 \end{align*}}%
 Every coefficient of $P_0,P_1,P_2$ is negative and every coefficient of $P_3$ is positive, so $P_0,P_1,P_2<0<P_3$ for $n\ge0$ and
-$c_{n+3}=(|P_0|c_n+|P_1|c_{n+1}+|P_2|c_{n+2})/P_3$ has positive coefficients ($A(n+1)$ in $P_3$ is an apparent singularity). The
+$c_{n+3}=(|P_0|c_n+|P_1|c_{n+1}+|P_2|c_{n+2})/P_3$ has positive coefficients ($A(n-1)$ in $P_3$ is an apparent singularity). The
 leading coefficients are $9856486767\cdot(-84375,\,-115523712,\,-39647694848,\,2^{20})$, so the characteristic polynomial is the cubic
 $2^{20}\lambda^3-39647694848\lambda^2-115523712\lambda-3^35^5$ of \cite[Remark~6.4]{K2H}, with dominant root $\lambda_3$; put
 $r=\log\lambda_3=10.5403551116962447518012\ldots$ (lane~B's ball: $\pm1.1\cdot10^{-29}$).
@@ -291,7 +291,7 @@ $\Q(\lambda_3)$. (4) After the shift $k=3+t$ every coefficient of both polynomia
 zero coefficient is detected exactly; signs of the others certified in arb at $2000$ bits; the top two coefficients vanish identically,
 corresponding to the characteristic equation and to the exponent $-\frac12$). So the step holds for all $k\ge3$ (a Descartes-type
 certificate). (5) Base case: $\rho_3,\rho_4$, computed from the exact $c_3,c_4,c_5$, lie in the band. Hence $\rho_k\in[L_k,U_k]$ for all
-$k\ge3$. (6) Telescoping with $\log(1-x)\ge-x-x^2$ ($0\le x\le\frac34$), $\log(1-y)\le-y$,
+$k\ge3$. (6) Telescoping with $\log(1-x)\ge-x-x^2$ ($0\le x\le\frac12$), $\log(1-y)\le-y$,
 $\log(n/N)\le\sum_{k=N}^{n-1}1/k\le\log((n-1)/(N-1))$ and $\sum_{k\ge N}1/k^2\le1/(N-1)$ gives, for $n\ge N$,
 $rn-\frac12\log n-K_{\mathrm{lo}}(N)\le\log c_n\le rn-\frac12\log n-K_{\mathrm{hi}}(N)$ with
 $K_{\mathrm{lo}}(N)=rN-\frac12\log N-\log c_N+(3/2+(\frac12+1/N)^2)/(N-1)$ and $K_{\mathrm{hi}}(N)=rN-\frac12\log N-\log c_N-1/(N-1)$.

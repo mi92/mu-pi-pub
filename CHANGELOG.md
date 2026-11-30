@@ -4,6 +4,34 @@ Corrections to the material of `effective/` and `lean/MuPi/Effective/` since its
 Each entry says what was wrong, what was changed, what it affects and how it was checked. The paper's own history is in its
 versions (`README.md`, "Changes since version 4").
 
+## 2026-11-30
+
+### documents and scripts — corrections found by checking the published repository against the paper (arXiv:2611.37544v1)
+
+- **The note `effective/effective_mu_pi.tex`, `effective_mu_pi.pdf`, and the docstring of `P3` in
+  `lean/MuPi/Effective/Recurrence.lean`.** The two slips corrected in `effective/B_recurrence/RESULT.md` on 27 November were
+  still in the note, and the first of them in the docstring. P_3 carries A(n−1), not A(n+1) (in the note: the display of
+  the recurrence and the sentence after it). And log(1−x) ≥ −x − x² is stated for 0 ≤ x ≤ ½, not ¾ (it fails above
+  x ≈ 0.684; the proof uses it for x ≤ 0.002 only). Checked: P_3 of `effective/tools/recurrence_c_n.txt` divided by
+  128 (n+3)(2n+5)(4n+1)…(4n+11) is A(n−1) (sympy), and `effective/F_lean_growth/gen/check_faithful.py` finds the Lean
+  list `P3l`, from which `P3` is defined, equal to that P_3. Nothing computed changes and no Lean declaration changed
+  (`lake build`: "Build completed successfully (8504 jobs)"). The note has 13 pages as before, and its text differs from
+  the previous PDF in these three places only.
+- **`effective/G_lean_mult/checks/check_b2.py`, `check_b2.out`.** The paper cites this program (Appendix B.3, the footnote
+  on (H2)) for two facts about x − θ(x) ≤ 1.95 √x at integers: that the largest ratio from 1423 on is 1.937833, at
+  m = 1426, and that the inequality fails at m = 1422, so that 1423 is the threshold for integers. The program began at
+  1423 and did not show the second. It now also prints the value at m = 1422: (1422 − θ(1422))/√1422 = 2.027020905,
+  above 1.95. The seven lines of the earlier output are unchanged.
+- **`scripts/paper_v3_numbers.py`, `verify_k2h.log`.** Two statements of the paper were not tested as they are printed.
+  Appendix B.2: the resultant in W of 4W³ + W² − 88W + 152 and λ(W² − 8)² − (W − 3)⁵(W − 2)³ is 64 times the
+  characteristic polynomial 2²⁰λ³ − 39647694848λ² − 115523712λ − 3³5⁵. The program took the second polynomial with the
+  opposite sign and tested only that the quotient is a nonzero constant (it printed −64). Remark 9.1: the product of the
+  three critical values is 3³5⁵/2²⁰. That line passed without a computation. Now the first is tested as printed (the
+  resultant minus 64 times the polynomial is zero, exactly), and the product is computed in two ways: from the
+  coefficients of the resultant, and numerically as the product of f over the three roots of the cubic in W (agreement
+  to 40 digits). 132 checks as before, 0 failed. `verify_k2h.log` is a new recorded run; it differs from the previous
+  one in these two lines and in the run times.
+
 ## 2026-11-27
 
 ### documents and scripts — corrections found by the checks before submission

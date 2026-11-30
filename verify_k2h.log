@@ -146,7 +146,7 @@ PASS  beta_j = C(2j,j)/(4 eps^2)^j
 PASS  2 s_2(a) <= a+1 and s_2(a) <= floor(log2 a)+1 for 1 <= a < 5000; Legendre; Kummer
 PASS  theta = (2/eps) arctan(1/eps) = 3 pi/(4 eps)
 
-== Section 6: growth  (t=0.7s) ==
+== Section 6: growth  (t=0.8s) ==
 PASS  8.9 < log 7345   [8.9017751]
 PASS  f(-0.3913) = 37810.99167... < 37811 (exact rational)   [37810.9916791]
 PASS  e^10.540357 >= 2.7182818283^10 * sum_{i<=9} 0.540357^i/i! = 22026.4657.. x 1.7166195.. = 37811.0625.. > 37811   [37811.062558]
@@ -186,7 +186,7 @@ PASS  Lemma 8.1 (windows) for all n < 400 and all primes p < 6n+10 with p^2 > 4n
 PASS  n = 21: removable primes 17, 29, 31; windows (28,31.5], (16.8,17.5], (12,12.6]
 PASS  (1/n) log D_n = 3.70706, 3.70527, 3.70614, 3.70641 for n = 10^4..10^7 (rounded to 5 decimals)   [['3.70705606', '3.70526779', '3.70614460', '3.70640660']]
 
-== Section 9: the final arithmetic and the exact rates  (t=1.2s) ==
+== Section 9: the final arithmetic and the exact rates  (t=1.3s) ==
 PASS  10.540357 + (4 - 0.293957) = 14.2464;  6.530134 - 3.706043 = 2.824091
 PASS  2.824091 * 5.0446 = 14.2464094586 > 14.2464;  2.82409 * 5.0446 = 14.246404414 > 14.2464
 PASS  1 + 14.2464/2.824091 = 6.04459665... < 6.0446
@@ -197,7 +197,7 @@ PASS  without removable primes: 6.7469; without moving the path: 7.0241   [6.746
 PASS  budget table: (s-C)/(r+C) = 0.19823 -> 6.0446
 PASS  Example 9.1: the integer forms D_n J_n for n = 1, 2, 3; 390 (113 pi - 355)
 
-== Section 11: Table 7 and the integrality checks  (t=1.2s) ==
+== Section 11: Table 7 and the integrality checks  (t=1.3s) ==
 PASS  Table 7 (rates and signs), n in (1, 5, 10, 20, 50, 100, 200, 400)   [1:ok 5:ok 10:ok 20:ok 50:ok 100:ok 200:ok 400:ok]
 PASS  D_n u_n, D_n v_n integers for n <= 300
 PASS  no removable prime divides the denominator of u_n, n <= 300
@@ -206,7 +206,7 @@ PASS  c_n is a positive integer, n <= 300
 PASS  sign of J_n alternates for n <= 420 except at n = 18, 78, 139, 200, 261, 322, 383   [[18, 78, 139, 200, 261, 322, 383]]
 PASS  Prop 5.6: p^floor(log_p 4n) u_n is p-integral for odd p <= 4n, n <= 120
 
-== Appendices B-D (not part of the proof)  (t=13.9s) ==
+== Appendices B-D (not part of the proof)  (t=14.4s) ==
 PASS  App. B table, triple (46, 28, 37): r, s, C, bound   [r=97.467001 C=34.149399 s-candidates=['60.277784', '60.277784', '60.277784', '60.277784']]
 PASS  App. B table, triple (36, 22, 29): r, s, C, bound   [r=76.386289 C=26.745061 s-candidates=['47.217263', '47.217263', '47.217263', '47.217263']]
 PASS  App. B table, triple (41, 25, 33): r, s, C, bound   [r=86.926645 C=30.448041 s-candidates=['53.747539', '53.747539', '53.747539', '53.747539']]
@@ -228,13 +228,13 @@ PASS  rational factors grow roughly like (64/27)^n: ratio of consecutive factors
 PASS  App. C: the identity f(W) - (27/64) g(25-10W) = (...)^2 (...) / (32 W^3 (W^2-8))
 PASS  App. C: cubic of critical values of f_{3,3,2}: 512 L^3 - 4719978 L^2 + 116694 L - 729   [-64]
 PASS  App. C: ... becomes 108 N^3 - 2359989 N^2 + 138304 N - 2048 under N = (64/27) L   [729/2048]
-PASS  App. B: resultant for (5,3,4) is a constant multiple of 2^20 L^3 - 39647694848 L^2 - 115523712 L - 3^3 5^5   [-64]
-PASS  product of the three critical values = 3^3 5^5 / 2^20
+PASS  App. B: resultant in W of 4W^3+W^2-88W+152 and L (W^2-8)^2 - (W-3)^5 (W-2)^3 is 64 times 2^20 L^3 - 39647694848 L^2 - 115523712 L - 3^3 5^5   [64]
+PASS  product of the three critical values = 3^3 5^5 / 2^20   [0.0804662704467773]
 PASS  App. D: nu = 5.8901... for (5,3,4) and 5.7596... for (6,4,5)   [5.8901459 5.7596231]
 PASS  App. B: q = (z-1-i)/(z-1+i) sends 0, 1, 2, +-sqrt2 to i, -1, -i, -+e^{i pi/4}
 PASS  1/(1-0.98363) = 61
 
-132 checks, 0 failed  (15 s; gmpy2=True, flint=True)
+132 checks, 0 failed  (16 s; gmpy2=True, flint=True)
 == 11. the numbers added in version 4 (exits non-zero on a mismatch) ==
 
 == rates -> exponents (Section 1.2)  (t=0.0s) ==
@@ -289,7 +289,7 @@ PASS  X_2^(1) = 1/z + G' with G = (1/4)(z^2/2 - 2/z^2) - (1/8) W^3/Y
 PASS  G(1+i) = i, G(1-i) = -i for the second instance
 PASS  -i int_{1-i}^{1+i} W^2/(z Y^2) dz = pi/2 + 2   [(3.5707963267949 + 0.0j)]
 
-== Figure 2: |J_n| and v_n for n <= 60  (t=0.8s) ==
+== Figure 2: |J_n| and v_n for n <= 60  (t=0.9s) ==
 PASS  c_n is a positive integer, n <= 60
 PASS  c_1 = 7345, c_2 = 197269821
 PASS  J_1 = -9.7969e-4, J_2 = 1.0455e-6, J_3 = -1.2241e-9 (polygon quadrature)
@@ -301,6 +301,6 @@ PASS  largest dip below the bound line (n <= 60) at n = 17   [-2.823]
 PASS  slopes of Figure 2 (n = 30..60) close to r/ln10 = 4.578 and -s/ln10 = -2.836   [('4.5726', '-2.8374')]
 PASS  Figure 2: log10(rho) = -2.836..., r/log10 = 4.58 (rounded), labels 'slope ~ 4.6' and '~ -2.8'
 
-47 checks, 0 failed  (14.3s)
+47 checks, 0 failed  (15.0s)
 ALL STEPS RAN
-PYTHON=python3 zsh verify_k2h.sh  42.88s user 2.82s system 119% cpu 38.222 total
+PYTHON=python3 zsh verify_k2h.sh  45.09s user 3.31s system 120% cpu 40.278 total

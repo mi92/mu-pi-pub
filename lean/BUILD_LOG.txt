@@ -44,3 +44,9 @@ Build completed successfully (8504 jobs).      # 71 s user, 1:01 wall, Mathlib c
 #   this bundle, standalone: cd lean && lake build -> "Build completed successfully (8504 jobs)" (124 s wall, Mathlib cached);
 #   lake env lean Check.lean -> pi_irrationality_exponent, pi_not_liouvilleWith, theoremA: [propext, Classical.choice, Quot.sound];
 #   grep -c sorry = 0.
+# 2026-11-30 18:30: comment only. The docstring of `P3` in Effective/Recurrence.lean (line 625) said that P_3 carries A(n+1);
+# it is A(n-1), as the list `P3l`, from which `P3` is defined, `effective/tools/recurrence_c_n.txt` and the paper have it
+# (`effective/F_lean_growth/gen/check_faithful.py`: ALL OK). No declaration changed (the diff of lean/ is this line).
+#   this repository, standalone: cd lean && lake build -> "Build completed successfully (8504 jobs)" (218 s wall, Mathlib cached);
+#   lake env lean Check.lean -> pi_irrationality_exponent, pi_not_liouvilleWith, theoremA: [propext, Classical.choice, Quot.sound];
+#   grep -c sorry = 0.
